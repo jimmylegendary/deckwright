@@ -465,7 +465,7 @@ strong{font-weight:700;color:var(--text-1)}
 .pv-table .tb{font-size:13.5px}
 .pv-table .tb.sm td,.pv-table .tb.sm th{padding:6px 7px}
 .pv-table .tb th{white-space:nowrap}
-.pv-table .tb td:first-child{white-space:normal}
+.pv-table .tb th:first-child,.pv-table .tb td:first-child{white-space:normal}
 .viz .best{fill:none;stroke:var(--text-1);stroke-width:2}
 .vlegend .swb{display:inline-block;width:14px;height:14px;border-radius:999px;border:2px solid var(--text-1);background:transparent;box-sizing:border-box}
 .pv-plot{display:grid;grid-template-columns:repeat(var(--pv-cols, 3),minmax(0,1fr));gap:10px 12px;align-content:start;min-height:0;min-width:0}

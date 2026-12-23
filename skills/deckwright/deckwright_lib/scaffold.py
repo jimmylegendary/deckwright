@@ -199,7 +199,7 @@ STARTER_DIAGRAMS: dict[str, str] = {
 <line class="ln-hot" x1="900" y1="140" x2="956" y2="140" marker-end="url(#dg-ah-hot)"/>
 <g><rect class="bx" x="16" y="56" width="256" height="168" rx="8"/><text class="t-k" x="36" y="92">01 PRE-VOTE</text><text class="t-h" x="36" y="130">Election Guard</text><text class="t-s" x="36" y="164">Term stability intact</text></g>
 <g><rect class="bx" x="336" y="56" width="248" height="168" rx="8"/><text class="t-k" x="356" y="92">02 BATCH WAL</text><text class="t-h" x="356" y="130">Group Commit</text><text class="t-s" x="356" y="164">Flooded by read entries</text></g>
-<g><rect class="bx-hot" x="648" y="56" width="248" height="168" rx="8"/><text class="t-k t-warn" x="668" y="92">03 READINDEX - OFF</text><text class="t-h" x="668" y="130">Log-Appended Read</text><text class="t-s" x="668" y="164">Every GET writes Raft WAL</text><g><rect class="pill-bad" x="668" y="182" width="118" height="26" rx="13"/><text class="t-s" x="727" y="200" text-anchor="middle">4.6x Read Tail</text></g></g>
+<g><rect class="bx-hot" x="648" y="56" width="248" height="168" rx="8"/><text class="t-k t-warn" x="668" y="92">03 READINDEX - OFF</text><text class="t-h" x="668" y="130">WAL-Logged GET</text><text class="t-s" x="668" y="164">Every GET writes Raft WAL</text><g><rect class="pill-bad" x="668" y="182" width="118" height="26" rx="13"/><text class="t-s" x="727" y="200" text-anchor="middle">4.6x Read Tail</text></g></g>
 <g><rect class="bx-dash" x="960" y="56" width="264" height="168" rx="8"/><text class="t-k" x="980" y="92">04 COMPACT</text><text class="t-h" x="980" y="130">CoW Snapshot</text><text class="t-s" x="980" y="164">Premature WAL rollover</text></g>
 </svg>""",
     "s05-cf-prevote": """<svg class="dg" viewBox="0 0 1240 280" role="img" aria-labelledby="s05-cfp-t s05-cfp-d">
@@ -851,7 +851,7 @@ STARTER_RESULTS_JS = """/* Declarative hot-swappable benchmark & Pareto dataset 
         x_unit: 'K ops/s',
         y_unit: 'K ops/s/core',
         views: ['mixed', 'write', 'read'],
-        view_labels: { mixed: 'YCSB-A (50/50)', write: 'YCSB-F (Write)', read: 'YCSB-C (95% Read)' },
+        view_labels: { mixed: 'YCSB-A', write: 'YCSB-F', read: 'YCSB-C' },
         workload_slot: 'pareto-workload',
         workload_label: '5 Nodes - 1 KB Payload - Zipfian 0.99 - fdatasync ON',
         limits_slot: 'pareto-limits',
