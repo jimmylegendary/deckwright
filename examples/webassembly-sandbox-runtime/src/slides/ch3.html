@@ -1,0 +1,113 @@
+<!-- ============================== 07 - BENCHMARK & PARETO ============================== -->
+<section class="slide s" data-title="Serverless Density Pareto">
+  <header class="s-head">
+    <div class="s-kicker"><span class="chip">Ch 3 - Evaluation</span><span>Declarative Benchmark Payload - 3 Serverless Workloads</span><span class="sp"></span><span class="hstack" data-results="status"></span></div>
+    <h2 class="s-title">Cold-Start Throughput vs. Memory-Density Pareto Frontier</h2>
+  </header>
+  <div class="s-body" data-results="pareto-main" data-initial="coldburst" style="gap:14px">
+    <div class="cols c4" data-results="summary-kpis"></div>
+    <div class="hstack" style="gap:16px">
+      <div class="tabs" role="group" aria-label="Serverless workload view">
+        <button class="tab sm" type="button" data-pview="coldburst" aria-pressed="true">Cold-Start Burst</button>
+        <button class="tab sm" type="button" data-pview="edgejson" aria-pressed="false">Edge HTTP / JSON UDF</button>
+        <button class="tab sm" type="button" data-pview="cpuimg" aria-pressed="false">CPU Image / SIMD</button>
+      </div>
+      <span class="pv-ratio"></span>
+      <span class="sp"></span>
+      <span class="fn" data-results="pareto-workload"></span>
+    </div>
+    <div class="pv-wrap">
+      <div class="pv-left">
+        <div class="hstack" style="gap:6px 16px"><div class="vlegend"><span class="key"><span class="sw1"></span>Runtime Config</span><span class="key"><span class="swb"></span>Peak Density</span><span class="key"><span class="swl"></span>Runtime Frontier</span><span class="key"><span class="swr"></span>Global Frontier</span><span class="key"><span class="swc"></span>Peer Runtimes</span></div><span class="fn">Log-Log axes - Up and right dominates</span></div>
+        <div class="pv-plot" aria-label="Requests per second versus active sandboxes per GiB RAM scatter plots"></div>
+      </div>
+      <div class="pv-side">
+        <div class="pv-table"></div>
+        <div class="c warn compact"><p class="c-k">Evaluation Scope &amp; Trade-Offs</p><div class="pv-lim" data-results="pareto-limits"></div></div>
+      </div>
+    </div>
+  </div>
+  <footer class="s-foot"><span class="s-src">Source: data/experiment-results.js - Fresh-sandbox-per-request benchmark on 16-core host</span><span class="s-pg">{{PG}}</span></footer>
+  <aside class="notes">
+    <div class="script">
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="pview:coldburst">Click: Cold-Start Burst</button>
+        <p>Every chart renders from one external data file. Check the four headline KPIs: 18.4-microsecond pooled instantiation, 10,400 sandboxes per GiB of physical RAM, and 0.88x near-native SIMD speed. On Cold-Start Burst, <strong>Wasmtime Pooling opens an order-of-magnitude density lead</strong> over VMs and containers.</p>
+      </div>
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="pview:edgejson">Click: Edge HTTP / JSON</button>
+        <button type="button" class="act-cue" data-act="pview:cpuimg">Click: CPU Image / SIMD</button>
+        <p>Switch to Edge HTTP JSON to compare against V8 Isolates, then click CPU Image SIMD where 128-bit Wasm SIMD vectors keep compute throughput within 12% of native ELF binaries inside MicroVMs. Read the amber caveat box carefully: <strong>heavy multi-threaded pthreads workloads still belong in MicroVMs</strong>.</p>
+      </div>
+    </div>
+    <div class="qa">
+      <p><strong>Defense Memo (Pareto)</strong> -- "Why does Wasmtime trail native C inside a warm MicroVM by ~12% on CPU Image SIMD?" -> Register pressure from pinning the linear-memory base pointer plus Cranelift's faster compile-time heuristics versus LLVM -O3 account for the 10-15% compute delta.</p>
+    </div>
+  </aside>
+</section>
+
+<!-- ============================== 08 - VISUAL FAQ ============================== -->
+<section class="slide s" data-title="Wasm &amp; WASI Security FAQ">
+  <header class="s-head">
+    <div class="s-kicker"><span class="chip">Ch 3 - Conclusion</span><span>Click Q1-Q4 for visual security &amp; ABI answers</span></div>
+    <h2 class="s-title">Four Key Questions -- Guard Pages, WIT Composition, Capabilities &amp; Spectre</h2>
+  </header>
+  <div class="s-body">
+    <div class="faq-grid" data-widget="select" data-initial="q1">
+      <div class="faq-list" role="tablist" aria-label="Wasm Security FAQ">
+        <button type="button" class="faq-q" role="tab" data-key="q1"><span class="qn">Q1</span><span>How do 6 GiB virtual guard spans avoid consuming physical RAM?</span></button>
+        <button type="button" class="faq-q" role="tab" data-key="q2"><span class="qn">Q2</span><span>How do polyglot components compose safely without shared memory?</span></button>
+        <button type="button" class="faq-q" role="tab" data-key="q3"><span class="qn">Q3</span><span>How do WASI capabilities stop supply-chain credential theft?</span></button>
+        <button type="button" class="faq-q" role="tab" data-key="q4"><span class="qn">Q4</span><span>How are Spectre speculative side-channels mitigated across tenants?</span></button>
+      </div>
+      <div class="faq-stage">
+        <div class="faq-panel" data-panel="q1">
+          <figure class="fig"><!--#svg s08-faq-q1--></figure>
+          <div class="strip">
+            <div class="c compact"><p class="c-k">Software Branch Cost</p><p class="big-p">CMP + JAE on every load adds 25-34% CPU tax</p></div>
+            <div class="c primary compact"><p class="c-k">64-Bit MMU Trick</p><p class="big-p"><strong>PROT_NONE virtual pages use 0 B RAM &amp; trap OOB in HW</strong></p></div>
+          </div>
+        </div>
+        <div class="faq-panel" data-panel="q2" hidden>
+          <figure class="fig"><!--#svg s08-faq-q2--></figure>
+          <div class="strip">
+            <div class="c compact"><p class="c-k">Separate Linear Heaps</p><p class="big-p">Rust and Python modules hold disjoint address spaces</p></div>
+            <div class="c primary compact"><p class="c-k">Canonical Lift/Lower</p><p class="big-p"><strong>WIT validates UTF-8/types across cabi_realloc boundary</strong></p></div>
+          </div>
+        </div>
+        <div class="faq-panel" data-panel="q3" hidden>
+          <figure class="fig"><!--#svg s08-faq-q3--></figure>
+          <div class="strip">
+            <div class="c compact"><p class="c-k">Zero Global Namespace</p><p class="big-p">No ambient filesystem root, env vars, or raw sockets</p></div>
+            <div class="c primary compact"><p class="c-k">Scoped Handle Table</p><p class="big-p"><strong>openat2 RESOLVE_BENEATH blocks "../" path escapes</strong></p></div>
+          </div>
+        </div>
+        <div class="faq-panel" data-panel="q4" hidden>
+          <figure class="fig"><!--#svg s08-faq-q4--></figure>
+          <div class="strip">
+            <div class="c compact"><p class="c-k">Compiler Hardening</p><p class="big-p">Branchless CSel index masking + coarse timers</p></div>
+            <div class="c warn compact"><p class="c-k">Hostile Multi-Tenant</p><p class="big-p"><strong>Pair Wasmtime pools with process/KVM worker boundaries</strong></p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer class="s-foot"><span class="s-src">Source: Bytecode Alliance Security Model, WASI 0.2 Spec &amp; Narayan et al. Swivel (USENIX Sec 2021)</span><span class="s-pg">{{PG}}</span></footer>
+  <aside class="notes">
+    <div class="script">
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="select:q1">Click: Q1 Guard Pages</button>
+        <button type="button" class="act-cue" data-act="select:q2">Click: Q2 WIT Composition</button>
+        <p>We finish with four architectural answers every runtime reviewer tests. First, unmapped PROT_NONE virtual pages allocate zero physical DRAM frames while letting the CPU's own MMU catch out-of-bounds u32 loads at native speed. Second, <strong>shared-nothing WIT Canonical ABI</strong> lets you link a C image codec to a Rust handler without inheriting C memory corruption.</p>
+      </div>
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="select:q3">Click: Q3 WASI Capabilities</button>
+        <button type="button" class="act-cue" data-act="select:q4">Click: Q4 Spectre Defense</button>
+        <p>Third, capability handles kill supply-chain credential theft at the root because modules cannot name files or network hosts they were never handed. Fourth, for mutually hostile public tenants, layer <strong>Cranelift Spectre fences inside per-tenant OS processes or MicroVM worker pools</strong>. Floor is open for questions.</p>
+      </div>
+    </div>
+    <div class="qa">
+      <p><strong>Defense Memo (FAQ)</strong> -- "Why still use MicroVMs underneath Wasmtime in Q4 if Wasm already isolates memory?" -> Defense-in-depth: Wasmtime gives 18-microsecond per-request isolation and capability least-privilege inside a worker, while KVM provides a hardware CPU microarchitectural boundary across separate customers.</p>
+    </div>
+  </aside>
+</section>

@@ -1,0 +1,31 @@
+<svg class="dg" viewBox="0 0 1160 540" role="img" aria-labelledby="pg06-t pg06-d">
+<title id="pg06-t">4-Stage PostgreSQL ARIES WAL Recovery Sequence</title>
+<desc id="pg06-d">Four recovery stages from pg_control Redo LSN lookup and Full-Page Image restore to physiological redo replay and CLOG visibility readiness.</desc>
+<g data-steps="1">
+  <rect class="bx" x="24" y="24" width="1112" height="106" rx="8"/>
+  <text class="t-k" x="48" y="58">STEP 1 - LOCATE CHECKPOINT REDO LSN</text>
+  <text class="t-h" x="48" y="94">Read pg_control to find latest completed checkpoint redo pointer</text>
+  <text class="t-m" x="800" y="94">redo_lsn = 0/4A801200</text>
+</g>
+<line class="ln" x1="580" y1="130" x2="580" y2="158" marker-end="url(#dg-ah)"/>
+<g data-steps="2">
+  <rect class="bx" x="24" y="162" width="1112" height="106" rx="8"/>
+  <text class="t-k" x="48" y="196">STEP 2 - FULL-PAGE IMAGE (FPI) OVERWRITE</text>
+  <text class="t-h" x="48" y="232">Overwrite torn 8 KiB blocks unconditionally with first post-checkpoint FPI</text>
+  <text class="t-m" x="800" y="232">blk_image -&gt; 8192 B atomic</text>
+</g>
+<line class="ln" x1="580" y1="268" x2="580" y2="296" marker-end="url(#dg-ah)"/>
+<g data-steps="3">
+  <rect class="bx" x="24" y="300" width="1112" height="106" rx="8"/>
+  <text class="t-k" x="48" y="334">STEP 3 - PHYSIOLOGICAL WAL REDO REPLAY</text>
+  <text class="t-h" x="48" y="370">Apply XLog deltas wherever record.lsn &gt; page_header.pd_lsn</text>
+  <text class="t-m" x="800" y="370">if rec_lsn &gt; pd_lsn: apply()</text>
+</g>
+<line class="ln-acc" x1="580" y1="406" x2="580" y2="434" marker-end="url(#dg-ah-acc)"/>
+<g data-steps="4">
+  <rect class="bx-acc" x="24" y="438" width="1112" height="88" rx="8"/>
+  <text class="t-k" x="48" y="470">STEP 4 - ZERO-UNDO OPENING VIA CLOG VISIBILITY</text>
+  <text class="t-h" x="48" y="504">Open connections immediately -- uncommitted tuples are invisible via pg_xact</text>
+  <text class="t-m" x="800" y="504">undo_phase_time == 0 ms</text>
+</g>
+</svg>

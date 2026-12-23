@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="blueprint" data-themes="engineering-whiteprint,tokyo-night,swiss-grid,blueprint,corporate-clean" data-theme-base="assets/themes/">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WebAssembly Component Model &amp; WASI Sandboxing</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/animations.css">
+<link rel="stylesheet" id="theme-link" href="assets/themes/blueprint.css">
+<link rel="stylesheet" href="assets/deck.css">
+</head>
+<body>
+<svg class="dg dg-defs" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><defs>
+<marker id="dg-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="dg-ah-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ah-acc" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="dg-ah-dash" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ah-dash" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="dg-ah-hot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ah-hot" d="M0,1 L10,5 L0,9 z"/></marker>
+</defs></svg>
+<div class="deck">
+<!-- ============================== 01 - COVER ============================== -->
+<section class="slide cover" data-title="Cover">
+  <p class="cv-kicker">RUNTIME &amp; SYSTEMS SECURITY - W3C WASM 2.0 &amp; WASI 0.2</p>
+  <h1 class="cv-title">WebAssembly Component Model &amp; WASI Sandboxing</h1>
+  <p class="cv-sub">Microsecond Cold-Start Isolation via Virtual Memory Guard Pages and Capability Handles</p>
+  <div class="cv-meta">
+    <span class="bd plain mono">W3C Wasm 2.0 / WASI 0.2 - Blueprint Theme - 2-Way Presenter Sync</span>
+  </div>
+  <figure class="fig" style="margin-top:28px"><svg class="dg" viewBox="0 0 1680 184" role="img" aria-labelledby="w01-t w01-d">
+<title id="w01-t">WebAssembly Component and WASI Sandbox Pipeline</title>
+<desc id="w01-d">Five stages from single-pass bytecode type validation through Cranelift AOT compilation, 4 GiB virtual guard-page arenas, WIT Canonical ABI, and WASI 0.2 capability handles.</desc>
+<line class="ln" x1="284" y1="92" x2="320" y2="92" marker-end="url(#dg-ah)"/>
+<line class="ln" x1="612" y1="92" x2="648" y2="92" marker-end="url(#dg-ah)"/>
+<line class="ln" x1="940" y1="92" x2="976" y2="92" marker-end="url(#dg-ah)"/>
+<line class="ln-acc" x1="1268" y1="92" x2="1304" y2="92" marker-end="url(#dg-ah-acc)"/>
+<g>
+  <rect class="bx" x="4" y="16" width="276" height="148" rx="8"/>
+  <text class="t-k" x="24" y="50">01 VERIFY</text>
+  <text class="t-h" x="24" y="88">Control-Flow Proof</text>
+  <text class="t-s" x="24" y="122">Structured stack &amp; CFI safety</text>
+</g>
+<g>
+  <rect class="bx-acc" x="328" y="16" width="276" height="148" rx="8"/>
+  <text class="t-k" x="348" y="50">02 AOT CODEGEN</text>
+  <text class="t-h" x="348" y="88">Cranelift Native</text>
+  <text class="t-m" x="348" y="122">.cwasm mmap &lt; 25 us</text>
+</g>
+<g>
+  <rect class="bx" x="656" y="16" width="276" height="148" rx="8"/>
+  <text class="t-k" x="676" y="50">03 MEMORY ARENA</text>
+  <text class="t-h" x="676" y="88">4 GiB Guard Pages</text>
+  <text class="t-s" x="676" y="122">Zero software bounds branch</text>
+</g>
+<g>
+  <rect class="bx" x="984" y="16" width="276" height="148" rx="8"/>
+  <text class="t-k" x="1004" y="50">04 COMPONENT ABI</text>
+  <text class="t-h" x="1004" y="88">WIT Lift / Lower</text>
+  <text class="t-s" x="1004" y="122">Shared-nothing typed interfaces</text>
+</g>
+<g>
+  <rect class="bx-acc" x="1312" y="16" width="364" height="148" rx="8"/>
+  <text class="t-k" x="1332" y="50">05 HOST SECURITY</text>
+  <text class="t-h" x="1332" y="88">WASI Capabilities</text>
+  <g><rect class="pill-good" x="1332" y="108" width="144" height="30" rx="15"/><text class="t-s" x="1404" y="128" text-anchor="middle" style="fill:var(--text-1)">WASI 0.2</text></g>
+  <g><rect class="bx-dash" x="1488" y="108" width="170" height="30" rx="15"/><text class="t-s" x="1573" y="128" text-anchor="middle">WASI 0.3 Async</text></g>
+</g>
+</svg></figure>
+  <nav class="chap-strip" aria-label="Chapters" style="margin-top:32px">
+    <a class="chap" href="#/2"><span class="cn">01 - S02-03</span><span class="ct">Sandbox Trade-Offs</span><span class="cs">Wasm vs. MicroVM vs. Containers</span></a>
+    <a class="chap" href="#/4"><span class="cn">02 - S04-06</span><span class="ct">Wasmtime &amp; WIT Core</span><span class="cs">Guard Pages, Pooling &amp; Lifecycle</span></a>
+    <a class="chap" href="#/7"><span class="cn">03 - S07-08</span><span class="ct">Density Pareto &amp; FAQ</span><span class="cs">Cold-Start/RAM &amp; Spectre Q&amp;A</span></a>
+  </nav>
+  <div class="keys" aria-label="Keyboard Shortcuts">
+    <span class="k"><kbd>&larr;</kbd><kbd>&rarr;</kbd> Navigate</span>
+    <span class="k"><kbd>S</kbd> Presenter Mode</span>
+    <span class="k"><kbd>O</kbd> Overview</span>
+    <span class="k"><kbd>T</kbd> Theme</span>
+    <span class="k"><kbd>N</kbd> Notes</span>
+  </div>
+  <aside class="notes">
+    <div class="script">
+      <div class="script-step">
+        <span class="stage-cue">Gaze: One-line subtitle under main title</span>
+        <p>Welcome everyone. Cloud infrastructure spent the last decade forced to pick between 125-millisecond hardware MicroVMs and multi-megabyte language runtimes. Today we explore how <strong>WebAssembly 2.0 and the WASI 0.2 Component Model</strong> spin up fresh, memory-isolated sandboxes per HTTP request in eighteen microseconds.</p>
+      </div>
+      <div class="script-step">
+        <span class="stage-cue">Gesture: Five-stage sandbox pipeline 01 to 05</span>
+        <p>Follow the five stages across the blueprint diagram. Bytecode passes structured control-flow verification at deploy time, compiles ahead-of-time via Cranelift into native machine code, and executes inside <strong>4 GiB virtual guard-page arenas</strong> with zero ambient filesystem or socket authority.</p>
+      </div>
+    </div>
+    <div class="qa">
+      <p><strong>Defense Memo (Cover)</strong> -- "Does Wasm replace Linux containers everywhere?" -> No. Existing stateful databases and unmodified glibc binaries belong in containers or MicroVMs; Wasm targets stateless request handlers, user UDF plugins, and edge proxies where microsecond cold-start and deny-by-default security matter.</p>
+    </div>
+  </aside>
+</section>
+
+<!-- ============================== 02 - EVALUATION AXES ============================== -->
+<section class="slide s" data-title="Sandbox Evaluation Grid">
+  <header class="s-head">
+    <div class="s-kicker"><span class="chip">Ch 1 - Framing</span><span>Software Fault Isolation vs. Hardware Virtualization</span></div>
+    <h2 class="s-title">3 Axes x 3 Lenses -- Balancing Fault Walls, Cold-Start &amp; POSIX Reach</h2>
+  </header>
+  <div class="s-body">
+    <figure class="fig"><svg class="dg" viewBox="0 0 1744 450" role="img" aria-labelledby="w02-t w02-d">
+<title id="w02-t">Multi-Tenant Sandbox Evaluation Grid and Isolation Spectrum</title>
+<desc id="w02-d">Left evaluates Memory Safety, Startup Density, and Polyglot ABI across Security, Efficiency, and Portability lenses; right contrasts four cloud sandboxing technologies.</desc>
+<text class="t-k" x="4" y="24">A. 3 AXES x 3 LENSES -- MULTI-TENANT SANDBOX EVALUATION GRID</text>
+<g><rect class="bx-soft" x="200" y="44" width="212" height="72" rx="6"/><text class="t-b" x="216" y="74" style="font-weight:700;fill:var(--text-1)">T1 Isolation</text><text class="t-s" x="216" y="100">TCB size &amp; fault wall</text></g>
+<g><rect class="bx-soft" x="424" y="44" width="212" height="72" rx="6"/><text class="t-b" x="440" y="74" style="font-weight:700;fill:var(--text-1)">T2 Cold-Start</text><text class="t-s" x="440" y="100">Faster &amp; denser = higher</text></g>
+<g><rect class="bx-soft" x="648" y="44" width="212" height="72" rx="6"/><text class="t-b" x="664" y="74" style="font-weight:700;fill:var(--text-1)">T3 Polyglot ABI</text><text class="t-s" x="664" y="100">Language &amp; OS reach</text></g>
+<g><rect class="bx-soft" x="4" y="128" width="184" height="88" rx="6"/><text class="t-h" x="20" y="166">Memory</text><text class="t-s" x="20" y="196">Linear vs VM EPT</text></g>
+<g><rect class="bx-soft" x="4" y="228" width="184" height="88" rx="6"/><text class="t-h" x="20" y="266">Syscalls</text><text class="t-s" x="20" y="296">POSIX vs WASI cap</text></g>
+<g><rect class="bx-soft" x="4" y="328" width="184" height="88" rx="6"/><text class="t-h" x="20" y="366">Lifecycle</text><text class="t-s" x="20" y="396">Spawn &amp; teardown</text></g>
+<g><rect class="bx-acc" x="200" y="128" width="212" height="88" rx="6"/><text class="t-b" x="306" y="178" text-anchor="middle">SFI + guard pages</text></g>
+<g><rect class="bx" x="200" y="228" width="212" height="88" rx="6"/><text class="t-b" x="306" y="278" text-anchor="middle">Zero ambient auth</text></g>
+<g><rect class="bx" x="200" y="328" width="212" height="88" rx="6"/><text class="t-b" x="306" y="378" text-anchor="middle">Fuel &amp; epoch traps</text></g>
+<g><rect class="bx" x="424" y="128" width="212" height="88" rx="6"/><text class="t-b" x="530" y="178" text-anchor="middle">&lt; 100 KiB footprint</text></g>
+<g><rect class="bx" x="424" y="228" width="212" height="88" rx="6"/><text class="t-b" x="530" y="278" text-anchor="middle">In-process trampoline</text></g>
+<g><rect class="bx-acc" x="424" y="328" width="212" height="88" rx="6"/><text class="t-b" x="530" y="378" text-anchor="middle">18 us pool reset</text></g>
+<g><rect class="bx" x="648" y="128" width="212" height="88" rx="6"/><text class="t-b" x="754" y="178" text-anchor="middle">Rust / C / Go / Py</text></g>
+<g><rect class="bx" x="648" y="228" width="212" height="88" rx="6"/><text class="t-b" x="754" y="278" text-anchor="middle">WIT typed records</text></g>
+<g><rect class="bx" x="648" y="328" width="212" height="88" rx="6"/><text class="t-b" x="754" y="378" text-anchor="middle">x86_64 &amp; ARM64 AOT</text></g>
+
+<text class="t-k" x="916" y="24">B. ISOLATION SPECTRUM -- COLD-START SPEED VS. LEGACY POSIX</text>
+<line class="ln-acc" x1="924" y1="92" x2="1720" y2="92" marker-end="url(#dg-ah-acc)"/>
+<g><rect class="bx-acc" x="916" y="128" width="190" height="288" rx="6"/><text class="t-k" x="932" y="160">01 WASMTIME WASI</text><text class="t-h" x="932" y="196">SFI + Cap ABI</text><text class="t-s" x="932" y="232">18 us pool startup</text><text class="t-s" x="932" y="260">Deny-by-default I/O</text><text class="t-acc t-s" x="932" y="388">10,000+ / GB</text></g>
+<g><rect class="bx" x="1120" y="128" width="190" height="288" rx="6"/><text class="t-k" x="1136" y="160">02 V8 ISOLATES</text><text class="t-h" x="1136" y="196">JS/Wasm Heap</text><text class="t-s" x="1136" y="232">~2 ms isolate spawn</text><text class="t-s" x="1136" y="260">Large JIT runtime TCB</text><text class="t-s" x="1136" y="388">JS ecosystem</text></g>
+<g><rect class="bx" x="1324" y="128" width="190" height="288" rx="6"/><text class="t-k" x="1340" y="160">03 FIRECRACKER</text><text class="t-h" x="1340" y="196">KVM MicroVM</text><text class="t-s" x="1340" y="232">Hardware EPT wall</text><text class="t-s" x="1340" y="260">~125 ms boot / 30 MB</text><text class="t-s" x="1340" y="388">Full Linux ABI</text></g>
+<g><rect class="bx" x="1528" y="128" width="208" height="288" rx="6"/><text class="t-k" x="1544" y="160">04 OCI CONTAINER</text><text class="t-h" x="1544" y="196">Namespaces</text><text class="t-s" x="1544" y="232">Shared Linux syscalls</text><text class="t-s" x="1544" y="260">300-800 ms cold pull</text><text class="t-warn t-s" x="1544" y="388">Shared kernel</text></g>
+</svg></figure>
+    <div class="strip">
+      <div class="c primary compact"><p class="c-k">Rule 1 - Zero Ambient I/O</p><p class="big-p"><strong>No global paths or sockets</strong>; every handle injected explicitly</p></div>
+      <div class="c primary compact"><p class="c-k">Rule 2 - Per-Request Fresh</p><p class="big-p"><strong>18 us pooling reset</strong> eliminates warm-container state leaks</p></div>
+      <div class="c primary compact"><p class="c-k">Rule 3 - Honest TCB Scope</p><p class="big-p"><strong>Compiler SFI != KVM EPT</strong>; layer both for hostile tenants</p></div>
+    </div>
+  </div>
+  <footer class="s-foot"><span class="s-src">Source: Haas et al. (PLDI 2017), Bytecode Alliance Wasmtime &amp; AWS Firecracker (NSDI 2020)</span><span class="s-pg">02 / 8</span></footer>
+  <aside class="notes">
+    <div class="script">
+      <div class="script-step">
+        <span class="stage-cue">Gaze: Left 3x3 sandbox evaluation grid (Panel A)</span>
+        <p>Start with our three orthogonal evaluation lenses on the left: T1 isolation strength, T2 cold-start and memory density, and T3 polyglot ABI reach. A fair comparison never claims software fault isolation makes hardware hypervisors obsolete; instead, we measure <strong>trusted computing base size alongside instantiation cost</strong>.</p>
+      </div>
+      <div class="script-step">
+        <span class="stage-cue">Gaze: Right isolation spectrum 01 to 04 (Panel B)</span>
+        <p>Compare the four runtimes on the right. Firecracker KVM MicroVMs give you full unmodified Linux kernels behind Intel EPT page tables, yet 125 milliseconds and 30 megabytes per VM force providers to reuse warm instances across requests. <strong>Wasmtime resets a fresh instance in 18 microseconds</strong> so zero state lingers between calls.</p>
+      </div>
+    </div>
+    <div class="qa">
+      <p><strong>Defense Memo (Framing)</strong> -- "How does Wasm prevent an infinite `while(true)` loop from starving host threads?" -> Cranelift injects lightweight epoch-counter checks at loop back-edges and function prologues, trapping runaway guests deterministically on timer tick without OS thread kill hazards.</p>
+    </div>
+  </aside>
+</section>
+
+<!-- ============================== 03 - 3-LENS MATRIX ============================== -->
+<section class="slide s" data-title="3-Lens Sandbox Runtime Matrix">
+  <header class="s-head">
+    <div class="s-kicker"><span class="chip">Ch 1 - Framing</span><span>Select any runtime row to inspect security proofs &amp; limits</span></div>
+    <h2 class="s-title">Cloud &amp; Plugin Sandbox Runtime Comparison Matrix</h2>
+  </header>
+  <div class="s-body">
+    <div class="mx-wrap" data-widget="matrix">
+      <div class="mx-left">
+        <div class="mx-bar">
+          <div class="tabs" role="tablist" aria-label="Lens selector">
+            <button class="tab" type="button" role="tab" data-lens="t1">T1 Security &amp; Isolation</button>
+            <button class="tab" type="button" role="tab" data-lens="t2">T2 Cold-Start &amp; Density</button>
+            <button class="tab" type="button" role="tab" data-lens="t3">T3 Polyglot &amp; POSIX Fit</button>
+          </div>
+          <div class="tabs" aria-label="Cohort scope">
+            <button class="tab sm" type="button" data-view="core">Core Sandboxes</button>
+            <button class="tab sm" type="button" data-view="full">Full View</button>
+          </div>
+        </div>
+        <div class="mx-scroll tscroll" aria-live="polite"></div>
+        <div class="hstack" style="justify-content:space-between">
+          <p class="mx-foot fn"></p>
+          <div class="glegend"><span class="gr" data-g="1">Lowest</span><span class="gr" data-g="2">Low</span><span class="gr" data-g="3">Low-Mid</span><span class="gr" data-g="4">Mid</span><span class="gr" data-g="5">Mid-High</span><span class="gr" data-g="6">High</span><span class="gr" data-g="7">Highest</span><span class="gr goal">Target</span><span class="gr na">N/A</span></div>
+        </div>
+      </div>
+      <div class="insp c" aria-live="polite"></div>
+    </div>
+  </div>
+  <footer class="s-foot"><span class="s-src">Source: data/matrix-data.js - Wasmtime 27, Firecracker 1.9, V8 Isolates, Linux OCI runc</span><span class="s-pg">03 / 8</span></footer>
+  <aside class="notes">
+    <div class="script">
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="lens:t1">Click: T1 Security &amp; Isolation</button>
+        <button type="button" class="act-cue" data-act="tool:wasmtime">Click: Wasmtime WASI 0.2</button>
+        <p>Click through the matrix rows to inspect where each sandbox wins and where it compromises. Under T1 Security, <strong>Wasmtime WASI 0.2</strong> earns Highest on capability least-privilege and formally verified VeriISLE lowering, while Firecracker holds Highest on hardware MMU hypervisor separation.</p>
+      </div>
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="tool:firecracker">Click: Firecracker Row</button>
+        <button type="button" class="act-cue" data-act="lens:t2">Click: T2 Cold-Start &amp; Density</button>
+        <p>Select Firecracker and switch to T2 Cold-Start and Density. Booting a minimal guest Linux kernel in 125 milliseconds is fast for a VM, yet Wasmtime spawns 10,000 isolated instances per gigabyte in microseconds.</p>
+      </div>
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="lens:t3">Click: T3 Polyglot &amp; POSIX</button>
+        <button type="button" class="act-cue" data-act="view:full">Click: Full View</button>
+        <button type="button" class="act-cue" data-act="view:core">Click: Core Sandboxes</button>
+        <p>Flip to T3 Polyglot Fit, expand Full View to see standard OCI containers, and return to Core Sandboxes. Notice our transparency on compatibility: <strong>WASI 0.2 intentionally omits fork() and raw sockets</strong>, while native async streams remain tracked on the WASI 0.3 target row.</p>
+      </div>
+    </div>
+    <div class="qa">
+      <p><strong>Defense Memo (Matrix)</strong> -- "Why is V8 Isolate rated lower on T1 TCB Security than Wasmtime?" -> V8 includes multi-tier dynamic JS JIT compilers and shared garbage-collected heaps (~2M+ LoC), whereas Wasmtime uses offline Cranelift AOT with formally verified ISLE lowering rules.</p>
+    </div>
+  </aside>
+</section>
+
+<!-- ============================== 04 - ARCHITECTURE MAP ============================== -->
+<section class="slide s" data-title="Wasmtime Runtime Map">
+  <header class="s-head">
+    <div class="s-kicker"><span class="chip">Ch 2 - Runtime Core</span><span>Click any SVG module to inspect memory &amp; ABI invariants</span></div>
+    <h2 class="s-title">Wasmtime Component Host -- Cranelift AOT to WASI Capability Table</h2>
+  </header>
+  <div class="s-body">
+    <div class="am-wrap" data-widget="select" data-initial="cranelift">
+      <figure class="fig"><svg class="dg am-svg" viewBox="0 0 1160 660" role="group" aria-labelledby="w04-t w04-d">
+<title id="w04-t">Wasmtime Component Runtime Architecture Map</title>
+<desc id="w04-d">Clickable architecture map linking Cranelift AOT Validator, Pooling Instance Allocator, 4 GiB Virtual Guard Arena, WIT Canonical ABI, WASI 0.2 Capability Table, and WASI 0.3 Async.</desc>
+<g><rect class="bx-zone" x="4" y="20" width="1152" height="104" rx="8"/></g>
+<g><rect class="pill-bg" x="20" y="6" width="240" height="26" rx="13"/><text class="t-k" x="140" y="23" text-anchor="middle">AOT COMPILER &amp; CFI VERIFIER</text></g>
+<g><rect class="bx-zone" x="4" y="158" width="1152" height="290" rx="8"/></g>
+<g><rect class="pill-bg" x="20" y="144" width="252" height="26" rx="13"/><text class="t-k" x="146" y="161" text-anchor="middle">SANDBOX ARENA &amp; WIT BRIDGE</text></g>
+<g><rect class="bx-zone" x="4" y="482" width="1152" height="156" rx="8"/></g>
+<g><rect class="pill-bg" x="20" y="468" width="244" height="26" rx="13"/><text class="t-k" x="142" y="485" text-anchor="middle">CAPABILITY HOST &amp; TRAPS</text></g>
+
+<line class="ln" x1="280" y1="108" x2="280" y2="180" marker-end="url(#dg-ah)"/>
+<line class="ln" x1="880" y1="108" x2="880" y2="180" marker-end="url(#dg-ah)"/>
+<path class="ln" d="M280,264 V300 H460 V334" marker-end="url(#dg-ah)"/>
+<path class="ln" d="M880,264 V300 H640 V334" marker-end="url(#dg-ah)"/>
+<line class="ln-dash" x1="744" y1="376" x2="852" y2="376" marker-end="url(#dg-ah-dash)"/>
+<line class="ln-acc" x1="550" y1="510" x2="550" y2="420" marker-end="url(#dg-ah-acc)"/>
+
+<g class="am-node" data-key="cranelift" role="button" aria-label="wasmparser &amp; Cranelift AOT">
+  <rect class="box" x="24" y="40" width="1112" height="66" rx="6"/>
+  <text class="nm" x="44" y="81">wasmparser &amp; Cranelift AOT (.cwasm)</text>
+  <text class="rl" x="476" y="81">Structured CFI proof + VeriISLE instruction lowering + ELF mmap</text>
+  <g><rect class="pill-good" x="968" y="59" width="148" height="28" rx="14"/><text class="t-s" x="1042" y="78" text-anchor="middle">Verified AOT</text></g>
+</g>
+<g class="am-node" data-key="pooling" role="button" aria-label="pooling-instance-allocator">
+  <rect class="box" x="24" y="182" width="500" height="82" rx="6"/>
+  <text class="nm" x="44" y="216">pooling-allocator</text>
+  <text class="rl" x="44" y="244">Pre-reserved VM slots + madvise CoW reset</text>
+  <g><rect class="pill-good" x="404" y="194" width="100" height="26" rx="13"/><text class="t-s" x="454" y="212" text-anchor="middle">18 us Init</text></g>
+</g>
+<g class="am-node" data-key="guardmem" role="button" aria-label="virtual-guard-arena">
+  <rect class="box" x="636" y="182" width="500" height="82" rx="6"/>
+  <text class="nm" x="656" y="216">virtual-guard-arena</text>
+  <text class="rl" x="656" y="244">4 GiB PROT_NONE span + hardware page trap</text>
+  <g><rect class="pill-good" x="1016" y="194" width="100" height="26" rx="13"/><text class="t-s" x="1066" y="212" text-anchor="middle">0-Branch</text></g>
+</g>
+<g class="am-node" data-key="witabi" role="button" aria-label="wit-canonical-abi">
+  <rect class="box" x="356" y="336" width="386" height="82" rx="6"/>
+  <text class="nm" x="376" y="370">wit-canonical-abi</text>
+  <text class="rl" x="376" y="398">Shared-nothing lift/lower across linear heaps</text>
+  <g><rect class="pill-good" x="628" y="348" width="96" height="26" rx="13"/><text class="t-s" x="676" y="366" text-anchor="middle">Component</text></g>
+</g>
+<g class="am-node design" data-key="wasi03" role="button" aria-label="wasi-03-native-async">
+  <rect class="box" x="856" y="336" width="280" height="82" rx="6"/>
+  <text class="nm" x="876" y="370">wasi-0.3</text>
+  <text class="rl" x="876" y="398">First-class WIT stream&lt;T&gt; &amp; future&lt;T&gt;</text>
+  <g><rect class="pill-bg" x="1032" y="348" width="88" height="26" rx="13"/><text class="t-s" x="1076" y="366" text-anchor="middle">W3C Draft</text></g>
+</g>
+<g class="am-node" data-key="captable" role="button" aria-label="wasi-capability-table">
+  <rect class="box" x="24" y="512" width="1112" height="96" rx="6"/>
+  <text class="nm" x="44" y="554">wasi-0.2-resource-table &amp; epoch-interrupter</text>
+  <text class="rl" x="44" y="586">Unforgeable integer resource handles (wasi:http, wasi:cli) + deterministic CPU epoch preemption</text>
+  <g><rect class="pill-good" x="968" y="538" width="148" height="28" rx="14"/><text class="t-s" x="1042" y="557" text-anchor="middle">Deny-By-Default</text></g>
+</g>
+</svg></figure>
+      <div class="vstack" style="min-height:0">
+        <div class="c acc" data-panel="cranelift"><h3 class="c-h">wasmparser &amp; Cranelift AOT</h3>
+          <div class="kv-row"><span class="fn">Input</span><span>Wasm 2.0 / Component binary</span></div>
+          <div class="kv-row"><span class="fn">Role</span><span>Type-stack proof + VeriISLE codegen</span></div>
+          <div class="kv-row"><span class="fn">Output</span><span>Read-only mmap .cwasm ELF artifact</span></div>
+          <div class="kv-row"><span class="fn">Boundary</span><span>Zero runtime JIT pages (W^X strict)</span></div>
+          <div class="hstack" style="margin-top:10px"><span class="bd impl">Shipped</span></div></div>
+        <div class="c acc" data-panel="pooling" hidden><h3 class="c-h">pooling-allocator</h3>
+          <div class="kv-row"><span class="fn">Input</span><span>Pre-allocated virtual slot ring</span></div>
+          <div class="kv-row"><span class="fn">Role</span><span>Linux uffd / madvise CoW page reset</span></div>
+          <div class="kv-row"><span class="fn">Output</span><span>Clean instance in ~18 microseconds</span></div>
+          <div class="kv-row"><span class="fn">Boundary</span><span>Touches only dirtied 64 KiB Wasm pages</span></div>
+          <div class="hstack" style="margin-top:10px"><span class="bd impl">Shipped</span></div></div>
+        <div class="c acc" data-panel="guardmem" hidden><h3 class="c-h">virtual-guard-arena</h3>
+          <div class="kv-row"><span class="fn">Input</span><span>32-bit Wasm ptr + static offset</span></div>
+          <div class="kv-row"><span class="fn">Role</span><span>6 GiB PROT_NONE span traps OOB access</span></div>
+          <div class="kv-row"><span class="fn">Output</span><span>0-branch native load/store instruction</span></div>
+          <div class="kv-row"><span class="fn">Boundary</span><span>SIGSEGV caught &amp; turned into WasmTrap</span></div>
+          <div class="hstack" style="margin-top:10px"><span class="bd impl">Shipped</span></div></div>
+        <div class="c acc" data-panel="witabi" hidden><h3 class="c-h">wit-canonical-abi</h3>
+          <div class="kv-row"><span class="fn">Input</span><span>WIT interface records, strings, variants</span></div>
+          <div class="kv-row"><span class="fn">Role</span><span>Shared-nothing lift &amp; lower adapters</span></div>
+          <div class="kv-row"><span class="fn">Output</span><span>Validated copy via target cabi_realloc</span></div>
+          <div class="kv-row"><span class="fn">Boundary</span><span>Components never share raw pointers</span></div>
+          <div class="hstack" style="margin-top:10px"><span class="bd impl">WASI 0.2</span></div></div>
+        <div class="c muted" data-panel="wasi03" hidden><h3 class="c-h">wasi-0.3-async (Draft)</h3>
+          <div class="kv-row"><span class="fn">Input</span><span>Component Model stream&lt;T&gt; &amp; future&lt;T&gt;</span></div>
+          <div class="kv-row"><span class="fn">Role</span><span>Stackless concurrent WIT composition</span></div>
+          <div class="kv-row"><span class="fn">Output</span><span>Zero-poll native async across languages</span></div>
+          <div class="kv-row"><span class="fn">Boundary</span><span>W3C Phase-2/3 draft -- gated flag</span></div>
+          <div class="hstack" style="margin-top:10px"><span class="bd design">W3C Draft</span></div></div>
+        <div class="c acc" data-panel="captable" hidden><h3 class="c-h">wasi-0.2-resource-table</h3>
+          <div class="kv-row"><span class="fn">Input</span><span>Host-granted Dir / HTTP Outgoing cap</span></div>
+          <div class="kv-row"><span class="fn">Role</span><span>Unforgeable u32 index -&gt; host resource</span></div>
+          <div class="kv-row"><span class="fn">Output</span><span>Scoped I/O + borrow lifetime check</span></div>
+          <div class="kv-row"><span class="fn">Boundary</span><span>Dropped cleanly at request completion</span></div>
+          <div class="hstack" style="margin-top:10px"><span class="bd impl">WASI 0.2</span></div></div>
+      </div>
+    </div>
+  </div>
+  <footer class="s-foot"><span class="s-src">Source: Bytecode Alliance Wasmtime Architecture &amp; Bosamiya et al. VeriISLE (PLDI 2023)</span><span class="s-pg">04 / 8</span></footer>
+  <aside class="notes">
+    <div class="script">
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="select:cranelift">Click: Cranelift AOT</button>
+        <button type="button" class="act-cue" data-act="select:pooling">Click: pooling-allocator</button>
+        <button type="button" class="act-cue" data-act="select:guardmem">Click: virtual-guard-arena</button>
+        <p>Click each runtime block to inspect its boundary. At the top, <strong>Cranelift AOT</strong> emits immutable read-exec machine code with strict write-xor-execute enforcement. Below it, <strong>pooling-allocator and virtual-guard-arena</strong> recycle 6 GiB virtual address slots without calling kernel mmap.</p>
+      </div>
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="select:witabi">Click: wit-canonical-abi</button>
+        <button type="button" class="act-cue" data-act="select:wasi03">Click: wasi-0.3-async</button>
+        <button type="button" class="act-cue" data-act="select:captable">Click: wasi-resource-table</button>
+        <p>When a Rust auth component calls a Python policy component, <strong>wit-canonical-abi</strong> lifts and lowers typed records across separate linear memories so neither module can corrupt the other. Down at the base, <strong>wasi-0.2-resource-table</strong> enforces unforgeable capability handles while WASI 0.3 async streams remain gated.</p>
+      </div>
+    </div>
+    <div class="qa">
+      <p><strong>Defense Memo (Architecture Map)</strong> -- "Doesn't reserving 6 GiB per pooled instance exhaust RAM after 20 instances?" -> No! Virtual address space on 64-bit Linux spans 128 TiB; unmapped PROT_NONE guard pages allocate zero physical RAM frames until committed inside the active Wasm heap limit.</p>
+    </div>
+  </aside>
+</section>
+
+<!-- ============================== 05 - COUNTERFACTUAL TOGGLES ============================== -->
+<section class="slide s" data-title="Counterfactual Sandbox Ablation">
+  <header class="s-head">
+    <div class="s-kicker"><span class="chip">Ch 2 - Runtime Core</span><span>Turn 1 runtime mechanism OFF to expose performance or security cost</span></div>
+    <h2 class="s-title">Counterfactual Ablation -- Guard Pages, Pooling &amp; Capability Handles</h2>
+  </header>
+  <div class="s-body">
+    <div class="cols" style="grid-template-columns:420px minmax(0,1fr);flex:1 1 auto" data-widget="cf">
+      <div class="vstack" role="group" aria-label="Runtime mechanism switches">
+        <button class="sw" type="button" role="switch" data-cf="guard"><span class="knob" aria-hidden="true"></span><span class="swl"><span class="swn">virtual-guard-pages</span><span class="sws">Hardware MMU trap on u32 OOB</span></span><span class="swst">ON</span></button>
+        <button class="sw" type="button" role="switch" data-cf="pool"><span class="knob" aria-hidden="true"></span><span class="swl"><span class="swn">pooling-slot-alloc</span><span class="sws">Pre-mapped VMA + CoW reset</span></span><span class="swst">ON</span></button>
+        <button class="sw" type="button" role="switch" data-cf="cap"><span class="knob" aria-hidden="true"></span><span class="swl"><span class="swn">wasi-cap-handles</span><span class="sws">Deny-by-default scoped I/O</span></span><span class="swst">ON</span></button>
+        <p class="fn">Disable 1 switch at a time; click again to restore full Wasmtime defaults</p>
+      </div>
+      <div class="vstack" style="min-height:0">
+        <div class="vstack" data-variant="all">
+          <figure class="fig"><svg class="dg" viewBox="0 0 1240 280" role="img" aria-labelledby="w05a-t w05a-d">
+<title id="w05a-t">Full Wasmtime Pooling + Guard-Page + Capability Stack</title>
+<desc id="w05a-d">Virtual guard pages, pooling slot allocator, and WASI capability handles all enabled.</desc>
+<line class="ln-acc" x1="276" y1="140" x2="332" y2="140" marker-end="url(#dg-ah-acc)"/>
+<line class="ln-acc" x1="588" y1="140" x2="644" y2="140" marker-end="url(#dg-ah-acc)"/>
+<line class="ln-acc" x1="900" y1="140" x2="956" y2="140" marker-end="url(#dg-ah-acc)"/>
+<g><rect class="bx-acc" x="16" y="56" width="256" height="168" rx="8"/><text class="t-k" x="36" y="92">01 GUARD PAGES</text><text class="t-h" x="36" y="130">4 GiB VM Span</text><text class="t-s" x="36" y="164">MMU traps OOB u32 offsets</text><g><rect class="pill-good" x="36" y="182" width="96" height="26" rx="13"/><text class="t-s" x="84" y="200" text-anchor="middle">Active ON</text></g></g>
+<g><rect class="bx-acc" x="336" y="56" width="248" height="168" rx="8"/><text class="t-k" x="356" y="92">02 POOLING ALLOC</text><text class="t-h" x="356" y="130">Slot Reuse</text><text class="t-s" x="356" y="164">Zero mmap/munmap per req</text><g><rect class="pill-good" x="356" y="182" width="96" height="26" rx="13"/><text class="t-s" x="404" y="200" text-anchor="middle">Active ON</text></g></g>
+<g><rect class="bx-acc" x="648" y="56" width="248" height="168" rx="8"/><text class="t-k" x="668" y="92">03 CAPABILITY TABLE</text><text class="t-h" x="668" y="130">Scoped Handles</text><text class="t-s" x="668" y="164">No ambient FS or socket</text><g><rect class="pill-good" x="668" y="182" width="96" height="26" rx="13"/><text class="t-s" x="716" y="200" text-anchor="middle">Active ON</text></g></g>
+<g><rect class="bx-acc" x="960" y="56" width="264" height="168" rx="8"/><text class="t-k" x="980" y="92">04 OUTCOME</text><text class="t-h" x="980" y="130">18 us Per-Req Edge</text><text class="t-s" x="980" y="164">52K spawns/s/core &amp; least priv</text><g><rect class="pill-good" x="980" y="182" width="124" height="26" rx="13"/><text class="t-s" x="1042" y="200" text-anchor="middle">Production</text></g></g>
+</svg></figure>
+          <div class="cols r-5-7">
+            <div class="c compact"><p class="c-k">Broken Guarantee</p><p>None -- zero bounds branches, zero mmap churn, zero ambient I/O</p></div>
+            <div class="c primary compact"><p class="c-k">Production Envelope</p><p><strong>18 us cold spawn, 52K req/s/core &amp; supply-chain containment</strong></p></div>
+          </div>
+        </div>
+        <div class="vstack" data-variant="guard" hidden>
+          <figure class="fig"><svg class="dg" viewBox="0 0 1240 280" role="img" aria-labelledby="w05g-t w05g-d">
+<title id="w05g-t">Virtual Guard Pages Disabled (Explicit Software Bounds Checks)</title>
+<desc id="w05g-d">Without 4 GiB virtual guard arenas, every Wasm load and store instruction emits a compare-and-branch bounds check.</desc>
+<line class="ln-hot" x1="276" y1="140" x2="332" y2="140" marker-end="url(#dg-ah-hot)"/>
+<line class="ln-dash" x1="588" y1="140" x2="644" y2="140" marker-end="url(#dg-ah-dash)"/>
+<line class="ln" x1="900" y1="140" x2="956" y2="140" marker-end="url(#dg-ah)"/>
+<g><rect class="bx-hot" x="16" y="56" width="256" height="168" rx="8"/><text class="t-k t-warn" x="36" y="92">01 GUARD PAGES - OFF</text><text class="t-h" x="36" y="130">CMP+JAE Per Load</text><text class="t-s" x="36" y="164">Explicit bounds branch on load</text><g><rect class="pill-bad" x="36" y="182" width="124" height="26" rx="13"/><text class="t-s" x="98" y="200" text-anchor="middle">+34% CPU Tax</text></g></g>
+<g><rect class="bx" x="336" y="56" width="248" height="168" rx="8"/><text class="t-k" x="356" y="92">02 POOLING ALLOC</text><text class="t-h" x="356" y="130">Slot Reuse</text><text class="t-s" x="356" y="164">Instantiation stays fast</text></g>
+<g><rect class="bx" x="648" y="56" width="248" height="168" rx="8"/><text class="t-k" x="668" y="92">03 CAPABILITY TABLE</text><text class="t-h" x="668" y="130">Scoped Handles</text><text class="t-s" x="668" y="164">Safety intact</text></g>
+<g><rect class="bx-dash" x="960" y="56" width="264" height="168" rx="8"/><text class="t-k" x="980" y="92">04 OUTCOME</text><text class="t-h" x="980" y="130">Compute Slowdown</text><text class="t-s" x="980" y="164">Codec &amp; parser loops lose 1.34x</text></g>
+</svg></figure>
+          <div class="cols r-5-7">
+            <div class="c compact warn"><p class="c-k">Broken Optimization</p><p>Zero-branch memory -- emits explicit CMP + JAE on every load/store</p></div>
+            <div class="c compact warn"><p class="c-k">Measured Regression</p><p>+25 to +34% CPU execution tax on tight codec and parser loops</p></div>
+          </div>
+        </div>
+        <div class="vstack" data-variant="pool" hidden>
+          <figure class="fig"><svg class="dg" viewBox="0 0 1240 280" role="img" aria-labelledby="w05p-t w05p-d">
+<title id="w05p-t">Pooling Instance Allocator Disabled (On-Demand OS mmap)</title>
+<desc id="w05p-d">Calling kernel mmap and munmap on every HTTP request triggers global mm_struct TLB shootdowns across cores.</desc>
+<line class="ln" x1="276" y1="140" x2="332" y2="140" marker-end="url(#dg-ah)"/>
+<line class="ln-hot" x1="588" y1="140" x2="644" y2="140" marker-end="url(#dg-ah-hot)"/>
+<line class="ln" x1="900" y1="140" x2="956" y2="140" marker-end="url(#dg-ah)"/>
+<g><rect class="bx" x="16" y="56" width="256" height="168" rx="8"/><text class="t-k" x="36" y="92">01 GUARD PAGES</text><text class="t-h" x="36" y="130">4 GiB VM Span</text><text class="t-s" x="36" y="164">Allocated fresh per call</text></g>
+<g><rect class="bx-hot" x="336" y="56" width="248" height="168" rx="8"/><text class="t-k t-warn" x="356" y="92">02 POOLING - OFF</text><text class="t-h" x="356" y="130">Per-Req mmap()</text><text class="t-s" x="356" y="164">Kernel VMA lock + TLB flush</text><g><rect class="pill-bad" x="356" y="182" width="128" height="26" rx="13"/><text class="t-s" x="420" y="200" text-anchor="middle">38x Slower Init</text></g></g>
+<g><rect class="bx" x="648" y="56" width="248" height="168" rx="8"/><text class="t-k" x="668" y="92">03 CAPABILITY TABLE</text><text class="t-h" x="668" y="130">Scoped Handles</text><text class="t-s" x="668" y="164">Safety intact</text></g>
+<g><rect class="bx-dash" x="960" y="56" width="264" height="168" rx="8"/><text class="t-k" x="980" y="92">04 OUTCOME</text><text class="t-h" x="980" y="130">VMA Contention</text><text class="t-s" x="980" y="164">Spawn rate drops 52K -&gt; 1.4K/s</text></g>
+</svg></figure>
+          <div class="cols r-5-7">
+            <div class="c compact warn"><p class="c-k">Broken Optimization</p><p>Syscall-free reset -- invokes kernel mmap/munmap per request</p></div>
+            <div class="c compact warn"><p class="c-k">Measured Regression</p><p>Kernel VMA lock + TLB shootdowns slow spawn 38x (18 us -&gt; 685 us)</p></div>
+          </div>
+        </div>
+        <div class="vstack" data-variant="cap" hidden>
+          <figure class="fig"><svg class="dg" viewBox="0 0 1240 280" role="img" aria-labelledby="w05c-t w05c-d">
+<title id="w05c-t">WASI Capability Table Disabled (Ambient POSIX Access)</title>
+<desc id="w05c-d">Exposing ambient host open() and connect() syscalls allows a compromised third-party plugin to read host secrets and SSRF internal metadata.</desc>
+<line class="ln" x1="276" y1="140" x2="332" y2="140" marker-end="url(#dg-ah)"/>
+<line class="ln" x1="588" y1="140" x2="644" y2="140" marker-end="url(#dg-ah)"/>
+<line class="ln-hot" x1="900" y1="140" x2="956" y2="140" marker-end="url(#dg-ah-hot)"/>
+<g><rect class="bx" x="16" y="56" width="256" height="168" rx="8"/><text class="t-k" x="36" y="92">01 GUARD PAGES</text><text class="t-h" x="36" y="130">4 GiB VM Span</text><text class="t-s" x="36" y="164">Memory bounds hold</text></g>
+<g><rect class="bx" x="336" y="56" width="248" height="168" rx="8"/><text class="t-k" x="356" y="92">02 POOLING ALLOC</text><text class="t-h" x="356" y="130">Slot Reuse</text><text class="t-s" x="356" y="164">Fast instantiation</text></g>
+<g><rect class="bx-hot" x="648" y="56" width="248" height="168" rx="8"/><text class="t-k t-warn" x="668" y="92">03 CAPABILITIES - OFF</text><text class="t-h" x="668" y="130">Ambient POSIX FD</text><text class="t-s" x="668" y="164">Inherits host env, FS &amp; net</text><g><rect class="pill-bad" x="668" y="182" width="124" height="26" rx="13"/><text class="t-s" x="730" y="200" text-anchor="middle">Supply-Chain Leak</text></g></g>
+<g><rect class="bx-dash" x="960" y="56" width="264" height="168" rx="8"/><text class="t-k" x="980" y="92">04 OUTCOME</text><text class="t-h" x="980" y="130">Privilege Escape</text><text class="t-s" x="980" y="164">Memory-safe code still steals keys</text></g>
+</svg></figure>
+          <div class="cols r-5-7">
+            <div class="c compact warn"><p class="c-k">Broken Security Wall</p><p>Least privilege -- exposes ambient process env vars, FS, and net</p></div>
+            <div class="c compact warn"><p class="c-k">Security Consequence</p><p>Malicious npm/crate dependency exfiltrates AWS_SECRET_ACCESS_KEY</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer class="s-foot"><span class="s-src">Source: Wasmtime PoolingInstanceAllocator &amp; Sightglass Benchmark Ablation</span><span class="s-pg">05 / 8</span></footer>
+  <aside class="notes">
+    <div class="script">
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="cf:guard">Click: virtual-guard-pages OFF</button>
+        <button type="button" class="act-cue" data-act="cf:pool">Click: pooling-slot-alloc OFF</button>
+        <p>Use the three switches to verify why all three layers are essential. Flip <strong>virtual-guard-pages OFF</strong> first: Cranelift must emit explicit compare-and-branch bounds checks before every memory access, adding up to 34% CPU overhead. Flip <strong>pooling-slot-alloc OFF</strong> next: calling kernel mmap and munmap per request triggers multicore TLB shootdowns and slows startup 38x.</p>
+      </div>
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="cf:cap">Click: wasi-cap-handles OFF</button>
+        <button type="button" class="act-cue" data-act="cf:all">Click: Restore All ON</button>
+        <p>Now turn <strong>wasi-cap-handles OFF</strong>. Even with perfect linear-memory bounds safety, a compromised dependency inherits ambient POSIX authority to read environment secrets and dial internal metadata IPs. Restoring all three switches locks down speed and least-privilege security together.</p>
+      </div>
+    </div>
+    <div class="qa">
+      <p><strong>Defense Memo (Ablation)</strong> -- "When would anyone deliberately run with virtual-guard-pages OFF?" -> Only on constrained 32-bit embedded microcontrollers (Cortex-M / RISC-V32) that lack a 64-bit MMU virtual address space.</p>
+    </div>
+  </aside>
+</section>
+
+<!-- ============================== 06 - SEQUENCE STEPPER ============================== -->
+<section class="slide s" data-title="Per-Request Execution Stepper">
+  <header class="s-head">
+    <div class="s-kicker"><span class="chip">Ch 2 - Runtime Core</span><span>Step through stages 1-4 of a disposable per-request sandbox</span></div>
+    <h2 class="s-title">Per-Request Sandbox Lifecycle -- Deploy Proof to Zero-Residue Wipe</h2>
+  </header>
+  <div class="s-body">
+    <div class="stp wide" data-widget="stepper">
+      <div class="stp-flow">
+        <div class="stp-rail">
+          <button class="stp-dot" type="button" data-step="1"><span class="sn">1</span>CFI &amp; AOT</button>
+          <button class="stp-dot" type="button" data-step="2"><span class="sn">2</span>18 us Pool</button>
+          <button class="stp-dot" type="button" data-step="3"><span class="sn">3</span>MMU Execute</button>
+          <button class="stp-dot" type="button" data-step="4"><span class="sn">4</span>WIT &amp; Wipe</button>
+        </div>
+        <figure class="fig"><svg class="dg" viewBox="0 0 1160 540" role="img" aria-labelledby="w06-t w06-d">
+<title id="w06-t">4-Stage Wasmtime Per-Request Sandbox Lifecycle</title>
+<desc id="w06-d">Four execution stages from single-pass CFI validation and pooling slot CoW reset to zero-branch guard-page execution and WIT Canonical ABI teardown.</desc>
+<g data-steps="1">
+  <rect class="bx" x="24" y="24" width="1112" height="106" rx="8"/>
+  <text class="t-k" x="48" y="58">STEP 1 - DEPLOY-TIME CFI &amp; AOT COMPILATION</text>
+  <text class="t-h" x="48" y="94">Verify control-flow &amp; stack types once; emit .cwasm</text>
+  <text class="t-m" x="820" y="94">indirect_call -&gt; sig_check</text>
+</g>
+<line class="ln" x1="580" y1="130" x2="580" y2="158" marker-end="url(#dg-ah)"/>
+<g data-steps="2">
+  <rect class="bx" x="24" y="162" width="1112" height="106" rx="8"/>
+  <text class="t-k" x="48" y="196">STEP 2 - 18-MICROSECOND POOLING SLOT INSTANTIATION</text>
+  <text class="t-h" x="48" y="232">Claim pre-mapped 6 GiB slot + CoW data + handle table</text>
+  <text class="t-m" x="820" y="232">dirty_pages_only.zero()</text>
+</g>
+<line class="ln" x1="580" y1="268" x2="580" y2="296" marker-end="url(#dg-ah)"/>
+<g data-steps="3">
+  <rect class="bx" x="24" y="300" width="1112" height="106" rx="8"/>
+  <text class="t-k" x="48" y="334">STEP 3 - ZERO-BRANCH LINEAR MEMORY EXECUTION</text>
+  <text class="t-h" x="48" y="370">Execute [base + u32_idx + imm] directly; OOB hits PROT_NONE &amp; traps</text>
+  <text class="t-m" x="800" y="370">SIGSEGV -&gt; WasmTrap::OOB</text>
+</g>
+<line class="ln-acc" x1="580" y1="406" x2="580" y2="434" marker-end="url(#dg-ah-acc)"/>
+<g data-steps="4">
+  <rect class="bx-acc" x="24" y="438" width="1112" height="88" rx="8"/>
+  <text class="t-k" x="48" y="470">STEP 4 - WIT CANONICAL LIFT/LOWER &amp; INSTANT WIPE</text>
+  <text class="t-h" x="48" y="504">Marshal typed response via cabi_realloc, drop cap handles, recycle slot</text>
+  <text class="t-m" x="800" y="504">cross_req_residue == 0 B</text>
+</g>
+</svg></figure>
+      </div>
+      <div class="stp-panel c">
+        <div class="stp-card" data-step="1"><h4>1 - Deploy-Time CFI Verification</h4><div class="eq">validate(wasm) -&gt; .cwasm</div><ul class="ul"><li>Return addresses live outside linear heap</li><li>Indirect calls enforce signature hashes</li></ul></div>
+        <div class="stp-card" data-step="2" hidden><h4>2 - Pooling Slot &amp; CoW Reset</h4><div class="eq">claim_slot() -&gt; 18.4 us</div><ul class="ul"><li>Reuses pre-reserved virtual memory slot</li><li>Zeroes only pages dirtied by prior call</li></ul></div>
+        <div class="stp-card" data-step="3" hidden><h4>3 - Native Guard-Page Execution</h4><div class="eq">mov eax, [r15 + rcx + imm]</div><ul class="ul"><li>u32 index zero-extended into 64-bit reg</li><li>Any OOB hits PROT_NONE &amp; traps cleanly</li></ul></div>
+        <div class="stp-card" data-step="4" hidden><h4>4 - WIT Canonical Lift &amp; Recycle</h4><div class="eq">drop(handles) + release_slot()</div><ul class="ul"><li>Copies HTTP response out of linear heap</li><li>Guarantees 0 bytes survive to next tenant</li></ul></div>
+        <div class="stp-nav"><button class="btn" type="button" data-nav="prev">Prev</button><button class="btn" type="button" data-nav="next">Next</button><span class="cnt">1 / 4</span></div>
+      </div>
+    </div>
+  </div>
+  <footer class="s-foot"><span class="s-src">Source: W3C WebAssembly 2.0 Spec &amp; Component Model Canonical ABI</span><span class="s-pg">06 / 8</span></footer>
+  <aside class="notes">
+    <div class="script">
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="step:1">Click: Step 1 CFI &amp; AOT</button>
+        <button type="button" class="act-cue" data-act="step:2">Click: Step 2 18 us Pool</button>
+        <p>Follow the four steps of a disposable Wasm request. At Step 1, upload-time validation proves control-flow integrity once: return addresses sit on a separate machine stack invisible to Wasm pointers, blocking classic ROP exploits. At Step 2, an incoming request claims a pooled slot in <strong>18.4 microseconds</strong> by resetting only dirtied pages.</p>
+      </div>
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="step:3">Click: Step 3 MMU Execute</button>
+        <button type="button" class="act-cue" data-act="step:4">Click: Step 4 WIT &amp; Wipe</button>
+        <p>At Step 3, native x86_64 or ARM64 loads zero-extend 32-bit guest indices directly into a 6 GiB guarded span so out-of-bounds bugs trigger a clean deterministic trap instead of corrupting host memory. Step 4 marshals the typed response through <strong>WIT Canonical ABI</strong> and wipes every capability handle before returning the slot.</p>
+      </div>
+    </div>
+    <div class="qa">
+      <p><strong>Defense Memo (Stepper)</strong> -- "Can a buffer overflow inside a C module compiled to Wasm still corrupt variables inside its OWN linear memory?" -> Yes, intra-sandbox C memory bugs remain possible within that single request's linear heap, which is why wiping the instance after every request prevents cross-request persistence.</p>
+    </div>
+  </aside>
+</section>
+
+<!-- ============================== 07 - BENCHMARK & PARETO ============================== -->
+<section class="slide s" data-title="Serverless Density Pareto">
+  <header class="s-head">
+    <div class="s-kicker"><span class="chip">Ch 3 - Evaluation</span><span>Declarative Benchmark Payload - 3 Serverless Workloads</span><span class="sp"></span><span class="hstack" data-results="status"></span></div>
+    <h2 class="s-title">Cold-Start Throughput vs. Memory-Density Pareto Frontier</h2>
+  </header>
+  <div class="s-body" data-results="pareto-main" data-initial="coldburst" style="gap:14px">
+    <div class="cols c4" data-results="summary-kpis"></div>
+    <div class="hstack" style="gap:16px">
+      <div class="tabs" role="group" aria-label="Serverless workload view">
+        <button class="tab sm" type="button" data-pview="coldburst" aria-pressed="true">Cold-Start Burst</button>
+        <button class="tab sm" type="button" data-pview="edgejson" aria-pressed="false">Edge HTTP / JSON UDF</button>
+        <button class="tab sm" type="button" data-pview="cpuimg" aria-pressed="false">CPU Image / SIMD</button>
+      </div>
+      <span class="pv-ratio"></span>
+      <span class="sp"></span>
+      <span class="fn" data-results="pareto-workload"></span>
+    </div>
+    <div class="pv-wrap">
+      <div class="pv-left">
+        <div class="hstack" style="gap:6px 16px"><div class="vlegend"><span class="key"><span class="sw1"></span>Runtime Config</span><span class="key"><span class="swb"></span>Peak Density</span><span class="key"><span class="swl"></span>Runtime Frontier</span><span class="key"><span class="swr"></span>Global Frontier</span><span class="key"><span class="swc"></span>Peer Runtimes</span></div><span class="fn">Log-Log axes - Up and right dominates</span></div>
+        <div class="pv-plot" aria-label="Requests per second versus active sandboxes per GiB RAM scatter plots"></div>
+      </div>
+      <div class="pv-side">
+        <div class="pv-table"></div>
+        <div class="c warn compact"><p class="c-k">Evaluation Scope &amp; Trade-Offs</p><div class="pv-lim" data-results="pareto-limits"></div></div>
+      </div>
+    </div>
+  </div>
+  <footer class="s-foot"><span class="s-src">Source: data/experiment-results.js - Fresh-sandbox-per-request benchmark on 16-core host</span><span class="s-pg">07 / 8</span></footer>
+  <aside class="notes">
+    <div class="script">
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="pview:coldburst">Click: Cold-Start Burst</button>
+        <p>Every chart renders from one external data file. Check the four headline KPIs: 18.4-microsecond pooled instantiation, 10,400 sandboxes per GiB of physical RAM, and 0.88x near-native SIMD speed. On Cold-Start Burst, <strong>Wasmtime Pooling opens an order-of-magnitude density lead</strong> over VMs and containers.</p>
+      </div>
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="pview:edgejson">Click: Edge HTTP / JSON</button>
+        <button type="button" class="act-cue" data-act="pview:cpuimg">Click: CPU Image / SIMD</button>
+        <p>Switch to Edge HTTP JSON to compare against V8 Isolates, then click CPU Image SIMD where 128-bit Wasm SIMD vectors keep compute throughput within 12% of native ELF binaries inside MicroVMs. Read the amber caveat box carefully: <strong>heavy multi-threaded pthreads workloads still belong in MicroVMs</strong>.</p>
+      </div>
+    </div>
+    <div class="qa">
+      <p><strong>Defense Memo (Pareto)</strong> -- "Why does Wasmtime trail native C inside a warm MicroVM by ~12% on CPU Image SIMD?" -> Register pressure from pinning the linear-memory base pointer plus Cranelift's faster compile-time heuristics versus LLVM -O3 account for the 10-15% compute delta.</p>
+    </div>
+  </aside>
+</section>
+
+<!-- ============================== 08 - VISUAL FAQ ============================== -->
+<section class="slide s" data-title="Wasm &amp; WASI Security FAQ">
+  <header class="s-head">
+    <div class="s-kicker"><span class="chip">Ch 3 - Conclusion</span><span>Click Q1-Q4 for visual security &amp; ABI answers</span></div>
+    <h2 class="s-title">Four Key Questions -- Guard Pages, WIT Composition, Capabilities &amp; Spectre</h2>
+  </header>
+  <div class="s-body">
+    <div class="faq-grid" data-widget="select" data-initial="q1">
+      <div class="faq-list" role="tablist" aria-label="Wasm Security FAQ">
+        <button type="button" class="faq-q" role="tab" data-key="q1"><span class="qn">Q1</span><span>How do 6 GiB virtual guard spans avoid consuming physical RAM?</span></button>
+        <button type="button" class="faq-q" role="tab" data-key="q2"><span class="qn">Q2</span><span>How do polyglot components compose safely without shared memory?</span></button>
+        <button type="button" class="faq-q" role="tab" data-key="q3"><span class="qn">Q3</span><span>How do WASI capabilities stop supply-chain credential theft?</span></button>
+        <button type="button" class="faq-q" role="tab" data-key="q4"><span class="qn">Q4</span><span>How are Spectre speculative side-channels mitigated across tenants?</span></button>
+      </div>
+      <div class="faq-stage">
+        <div class="faq-panel" data-panel="q1">
+          <figure class="fig"><svg class="dg" viewBox="0 0 1160 360" role="img" aria-labelledby="w08q1-t w08q1-d">
+<title id="w08q1-t">Q1 Virtual Guard Pages vs. Software Bounds Branches</title>
+<desc id="w08q1-d">64-bit virtual address reservation covers maximum 32-bit u32 index + 32-bit offset reach with zero physical RAM wasted.</desc>
+<g><rect class="bx" x="20" y="36" width="520" height="280" rx="8"/><text class="t-k" x="44" y="76">SOFTWARE BOUNDS CHECK</text><text class="t-h" x="44" y="116">CMP idx, len + JAE trap</text><text class="t-b" x="44" y="162">Works in 32-bit address spaces</text><text class="t-s" x="44" y="198">Pollutes branch predictor on every array access</text><g><rect class="pill-warn" x="44" y="248" width="196" height="30" rx="15"/><text class="t-s" x="142" y="268" text-anchor="middle">+25-34% Overhead</text></g></g>
+<line class="ln-acc" x1="552" y1="176" x2="608" y2="176" marker-end="url(#dg-ah-acc)"/>
+<g><rect class="bx-acc" x="620" y="36" width="520" height="280" rx="8"/><text class="t-k" x="644" y="76">64-BIT VIRTUAL GUARD ARENA</text><text class="t-h" x="644" y="116">4 GiB Heap + 2 GiB PROT_NONE</text><text class="t-b" x="644" y="162">Single native mov [r15 + rax + imm] load</text><text class="t-s" x="644" y="198">Unmapped virtual pages consume 0 bytes of physical RAM</text><g><rect class="pill-good" x="644" y="248" width="196" height="30" rx="15"/><text class="t-s" x="742" y="268" text-anchor="middle">Hardware MMU Trap</text></g></g>
+</svg></figure>
+          <div class="strip">
+            <div class="c compact"><p class="c-k">Software Branch Cost</p><p class="big-p">CMP + JAE on every load adds 25-34% CPU tax</p></div>
+            <div class="c primary compact"><p class="c-k">64-Bit MMU Trick</p><p class="big-p"><strong>PROT_NONE virtual pages use 0 B RAM &amp; trap OOB in HW</strong></p></div>
+          </div>
+        </div>
+        <div class="faq-panel" data-panel="q2" hidden>
+          <figure class="fig"><svg class="dg" viewBox="0 0 1160 360" role="img" aria-labelledby="w08q2-t w08q2-d">
+<title id="w08q2-t">Q2 Shared-Nothing Component Composition</title>
+<desc id="w08q2-d">Rust and Python Wasm components keep separate linear memories and exchange WIT strings/records through verified Canonical ABI adapters.</desc>
+<g><rect class="bx" x="20" y="56" width="340" height="240" rx="8"/><text class="t-k" x="44" y="96">COMPONENT A (RUST)</text><text class="t-h" x="44" y="136">Linear Memory 0</text><text class="t-num" x="44" y="186">Isolated Heap</text><text class="t-s" x="44" y="224">Cannot dereference Comp B ptrs</text></g>
+<line class="ln" x1="370" y1="176" x2="418" y2="176" marker-end="url(#dg-ah)"/>
+<g><rect class="bx-hot" x="428" y="56" width="340" height="240" rx="8"/><text class="t-k t-warn" x="452" y="96">WIT CANONICAL ABI</text><text class="t-h" x="452" y="136">Lift -&gt; Validate -&gt; Lower</text><text class="t-num" x="452" y="186">UTF-8 &amp; Bounds</text><text class="t-s" x="452" y="224">Allocates via target cabi_realloc</text></g>
+<line class="ln-acc" x1="778" y1="176" x2="826" y2="176" marker-end="url(#dg-ah-acc)"/>
+<g><rect class="bx-acc" x="836" y="56" width="304" height="240" rx="8"/><text class="t-k" x="860" y="96">COMPONENT B (PYTHON)</text><text class="t-h" x="860" y="136">Linear Memory 1</text><text class="t-num" x="860" y="186">Bug Contained</text><text class="t-s" x="860" y="224">C bug in A cannot corrupt B</text></g>
+</svg></figure>
+          <div class="strip">
+            <div class="c compact"><p class="c-k">Separate Linear Heaps</p><p class="big-p">Rust and Python modules hold disjoint address spaces</p></div>
+            <div class="c primary compact"><p class="c-k">Canonical Lift/Lower</p><p class="big-p"><strong>WIT validates UTF-8/types across cabi_realloc boundary</strong></p></div>
+          </div>
+        </div>
+        <div class="faq-panel" data-panel="q3" hidden>
+          <figure class="fig"><svg class="dg" viewBox="0 0 1160 360" role="img" aria-labelledby="w08q3-t w08q3-d">
+<title id="w08q3-t">Q3 WASI Capability Handles vs. POSIX Ambient Authority</title>
+<desc id="w08q3-d">Wasm modules start with zero global paths or network sockets; every capability handle is injected explicitly per request.</desc>
+<g><rect class="bx" x="20" y="72" width="336" height="216" rx="8"/><text class="t-k" x="44" y="112">01 DEFAULT MODULE</text><text class="t-h" x="44" y="152">Pure Compute Box</text><text class="t-s" x="44" y="192">No open("/etc/passwd") symbol exists</text></g>
+<line class="ln" x1="366" y1="180" x2="414" y2="180" marker-end="url(#dg-ah)"/>
+<g><rect class="bx-acc" x="424" y="72" width="336" height="216" rx="8"/><text class="t-k" x="448" y="112">02 SCOPED INJECTION</text><text class="t-h" x="448" y="152">Handle #3 -&gt; /tmp/req</text><text class="t-s" x="448" y="192">Host binds directory &amp; allowlisted URL</text></g>
+<line class="ln-acc" x1="770" y1="180" x2="818" y2="180" marker-end="url(#dg-ah-acc)"/>
+<g><rect class="bx" x="828" y="72" width="312" height="216" rx="8"/><text class="t-k" x="852" y="112">03 PATH TRAVERSAL BLOCK</text><text class="t-h" x="852" y="152">openat2 RESOLVE_BENEATH</text><text class="t-s" x="852" y="192">"../" symlink escapes rejected by host</text></g>
+</svg></figure>
+          <div class="strip">
+            <div class="c compact"><p class="c-k">Zero Global Namespace</p><p class="big-p">No ambient filesystem root, env vars, or raw sockets</p></div>
+            <div class="c primary compact"><p class="c-k">Scoped Handle Table</p><p class="big-p"><strong>openat2 RESOLVE_BENEATH blocks "../" path escapes</strong></p></div>
+          </div>
+        </div>
+        <div class="faq-panel" data-panel="q4" hidden>
+          <figure class="fig"><svg class="dg" viewBox="0 0 1160 360" role="img" aria-labelledby="w08q4-t w08q4-d">
+<title id="w08q4-t">Q4 Spectre &amp; Multi-Tenant Defense-in-Depth</title>
+<desc id="w08q4-d">Combining Cranelift Spectre index-masking, lacks-high-precision timers, and process/MicroVM tenant pools for untrusted hostile code.</desc>
+<g><rect class="bx-acc" x="20" y="56" width="520" height="248" rx="8"/><text class="t-k" x="44" y="96">IN-PROCESS HARDENING (WASMTIME)</text><text class="t-h" x="44" y="136">Spectre Index Mask + VeriISLE</text><text class="t-b" x="44" y="180">Branchless CSel bounds masking on table/heap + coarse clocks</text><g><rect class="pill-good" x="44" y="232" width="184" height="30" rx="15"/><text class="t-s" x="136" y="252" text-anchor="middle">Default Enabled</text></g></g>
+<line class="ln-dash" x1="552" y1="180" x2="608" y2="180" marker-end="url(#dg-ah-dash)"/>
+<g><rect class="bx-dash" x="620" y="56" width="520" height="248" rx="8"/><text class="t-k" x="644" y="96">HOSTILE MULTI-TENANT TIER</text><text class="t-h" x="644" y="136">Per-Tenant Process or KVM Pool</text><text class="t-b" x="644" y="180">Pairs Wasm microsecond reset with OS/hardware address wall</text><g><rect class="pill-bg" x="644" y="232" width="184" height="30" rx="15"/><text class="t-s" x="736" y="252" text-anchor="middle">Defense-in-Depth</text></g></g>
+</svg></figure>
+          <div class="strip">
+            <div class="c compact"><p class="c-k">Compiler Hardening</p><p class="big-p">Branchless CSel index masking + coarse timers</p></div>
+            <div class="c warn compact"><p class="c-k">Hostile Multi-Tenant</p><p class="big-p"><strong>Pair Wasmtime pools with process/KVM worker boundaries</strong></p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer class="s-foot"><span class="s-src">Source: Bytecode Alliance Security Model, WASI 0.2 Spec &amp; Narayan et al. Swivel (USENIX Sec 2021)</span><span class="s-pg">08 / 8</span></footer>
+  <aside class="notes">
+    <div class="script">
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="select:q1">Click: Q1 Guard Pages</button>
+        <button type="button" class="act-cue" data-act="select:q2">Click: Q2 WIT Composition</button>
+        <p>We finish with four architectural answers every runtime reviewer tests. First, unmapped PROT_NONE virtual pages allocate zero physical DRAM frames while letting the CPU's own MMU catch out-of-bounds u32 loads at native speed. Second, <strong>shared-nothing WIT Canonical ABI</strong> lets you link a C image codec to a Rust handler without inheriting C memory corruption.</p>
+      </div>
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="select:q3">Click: Q3 WASI Capabilities</button>
+        <button type="button" class="act-cue" data-act="select:q4">Click: Q4 Spectre Defense</button>
+        <p>Third, capability handles kill supply-chain credential theft at the root because modules cannot name files or network hosts they were never handed. Fourth, for mutually hostile public tenants, layer <strong>Cranelift Spectre fences inside per-tenant OS processes or MicroVM worker pools</strong>. Floor is open for questions.</p>
+      </div>
+    </div>
+    <div class="qa">
+      <p><strong>Defense Memo (FAQ)</strong> -- "Why still use MicroVMs underneath Wasmtime in Q4 if Wasm already isolates memory?" -> Defense-in-depth: Wasmtime gives 18-microsecond per-request isolation and capability least-privilege inside a worker, while KVM provides a hardware CPU microarchitectural boundary across separate customers.</p>
+    </div>
+  </aside>
+</section>
+</div>
+<script src="data/experiment-results.js"></script>
+<script src="data/matrix-data.js"></script>
+<script src="assets/results-renderer.js"></script>
+<script src="assets/widgets.js"></script>
+<script src="assets/runtime.js"></script>
+</body>
+</html>

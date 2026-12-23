@@ -1,0 +1,44 @@
+name: 3-Gate QA & Public Hygiene
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Public Hygiene, Starter Scaffold & 3-Example Headless Chromium QA
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install playwright-core & Chromium outside repository tree
+        run: |
+          mkdir -p /tmp/dw-pw
+          cd /tmp/dw-pw
+          npm init -y >/dev/null
+          npm install --no-save playwright@1.50.0
+          npx playwright install --with-deps chromium
+
+      - name: Run Public Hygiene & Full 3-Gate E2E Test Suite
+        env:
+          PLAYWRIGHT_MODULE_PATH: /tmp/dw-pw/node_modules/playwright
+        run: |
+          python3 -B -m unittest discover -s tests -v

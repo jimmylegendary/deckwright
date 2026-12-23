@@ -1,0 +1,9 @@
+deckwright
+Copyright (c) 2026 jimmylegendary
+Licensed under the MIT License (see LICENSE).
+
+Third-Party Notices:
+- Base presentation canvas CSS, entry animation keyframes, and core slide navigation
+  in `skills/deckwright/assets_bundle/` (`base.css`, `animations.css`, and portions of
+  `runtime.js` and `themes/*.css`) are adapted from `html-ppt` (HTML PPT Studio),
+  distributed under the MIT License.

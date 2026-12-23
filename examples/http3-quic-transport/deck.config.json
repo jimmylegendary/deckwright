@@ -1,0 +1,58 @@
+{
+  "schema": "deckwright-config/v1",
+  "title": "HTTP/3 & QUIC Transport Protocol Architecture",
+  "language": "en",
+  "default_theme": "tokyo-night",
+  "expected_slides": 8,
+  "dense_slides": [
+    1
+  ],
+  "body_char_limit": 620,
+  "dense_body_char_limit": 860,
+  "min_diagrams": 8,
+  "forbidden_patterns": [],
+  "footnote_slides": {},
+  "required_acts": {
+    "3": [
+      "lens:t1",
+      "tool:quicv1",
+      "tool:h2tcp",
+      "lens:t2",
+      "lens:t3",
+      "view:full",
+      "view:core"
+    ],
+    "4": [
+      "select:demux",
+      "select:tls13",
+      "select:streams",
+      "select:qpack",
+      "select:mpquic",
+      "select:recovery"
+    ],
+    "5": [
+      "cf:streams",
+      "cf:handshake",
+      "cf:cid",
+      "cf:all"
+    ],
+    "6": [
+      "step:1",
+      "step:2",
+      "step:3",
+      "step:4"
+    ],
+    "7": [
+      "pview:lossy2",
+      "pview:roam5",
+      "pview:fiber0"
+    ],
+    "8": [
+      "select:q1",
+      "select:q2",
+      "select:q3",
+      "select:q4"
+    ]
+  },
+  "tech_allow_abstract_nouns": []
+}

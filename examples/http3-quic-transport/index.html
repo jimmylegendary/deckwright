@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="tokyo-night" data-themes="engineering-whiteprint,tokyo-night,swiss-grid,blueprint,corporate-clean" data-theme-base="assets/themes/">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HTTP/3 &amp; QUIC Transport Protocol Architecture</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/animations.css">
+<link rel="stylesheet" id="theme-link" href="assets/themes/tokyo-night.css">
+<link rel="stylesheet" href="assets/deck.css">
+</head>
+<body>
+<svg class="dg dg-defs" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><defs>
+<marker id="dg-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="dg-ah-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ah-acc" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="dg-ah-dash" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ah-dash" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="dg-ah-hot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ah-hot" d="M0,1 L10,5 L0,9 z"/></marker>
+</defs></svg>
+<div class="deck">
+<!-- ============================== 01 - COVER ============================== -->
+<section class="slide cover" data-title="Cover">
+  <p class="cv-kicker">NETWORK PROTOCOL ENGINEERING - IETF RFC 9000 &amp; RFC 9114</p>
+  <h1 class="cv-title">HTTP/3 &amp; QUIC Transport Protocol Architecture</h1>
+  <p class="cv-sub">Eliminating TCP Head-of-Line Blocking with Independent UDP Streams and 0-RTT TLS 1.3</p>
+  <div class="cv-meta">
+    <span class="bd plain mono">IETF RFC 9000..9204 - Tokyo Night Theme - 2-Way Presenter Sync</span>
+  </div>
+  <figure class="fig" style="margin-top:28px"><svg class="dg" viewBox="0 0 1680 184" role="img" aria-labelledby="q01-t q01-d">
+<title id="q01-t">HTTP/3 over QUIC End-to-End Packet Pipeline</title>
+<desc id="q01-d">Five stages from UDP datagram and Connection ID routing through embedded TLS 1.3 1-RTT/0-RTT, independent byte streams, QPACK header compression, and monotonic packet-number recovery.</desc>
+<line class="ln" x1="284" y1="92" x2="320" y2="92" marker-end="url(#dg-ah)"/>
+<line class="ln" x1="612" y1="92" x2="648" y2="92" marker-end="url(#dg-ah)"/>
+<line class="ln" x1="940" y1="92" x2="976" y2="92" marker-end="url(#dg-ah)"/>
+<line class="ln-acc" x1="1268" y1="92" x2="1304" y2="92" marker-end="url(#dg-ah-acc)"/>
+<g>
+  <rect class="bx" x="4" y="16" width="276" height="148" rx="8"/>
+  <text class="t-k" x="24" y="50">01 UDP &amp; CID</text>
+  <text class="t-h" x="24" y="88">Connection ID Route</text>
+  <text class="t-s" x="24" y="122">Survives NAT &amp; Wi-Fi-&gt;5G IP shift</text>
+</g>
+<g>
+  <rect class="bx-acc" x="328" y="16" width="276" height="148" rx="8"/>
+  <text class="t-k" x="348" y="50">02 CRYPTO HANDSHAKE</text>
+  <text class="t-h" x="348" y="88">Embedded TLS 1.3</text>
+  <text class="t-m" x="348" y="122">1-RTT cold / 0-RTT resume</text>
+</g>
+<g>
+  <rect class="bx" x="656" y="16" width="276" height="148" rx="8"/>
+  <text class="t-k" x="676" y="50">03 MULTIPLEXING</text>
+  <text class="t-h" x="676" y="88">Independent Streams</text>
+  <text class="t-s" x="676" y="122">Zero cross-stream HoL stall</text>
+</g>
+<g>
+  <rect class="bx" x="984" y="16" width="276" height="148" rx="8"/>
+  <text class="t-k" x="1004" y="50">04 HTTP/3 FRAMING</text>
+  <text class="t-h" x="1004" y="88">QPACK Headers</text>
+  <text class="t-s" x="1004" y="122">Out-of-order table references</text>
+</g>
+<g>
+  <rect class="bx-acc" x="1312" y="16" width="364" height="148" rx="8"/>
+  <text class="t-k" x="1332" y="50">05 LOSS &amp; PACING</text>
+  <text class="t-h" x="1332" y="88">Monotonic Packet #</text>
+  <g><rect class="pill-good" x="1332" y="108" width="144" height="30" rx="15"/><text class="t-s" x="1404" y="128" text-anchor="middle" style="fill:var(--text-1)">RFC 9000 v1</text></g>
+  <g><rect class="bx-dash" x="1488" y="108" width="170" height="30" rx="15"/><text class="t-s" x="1573" y="128" text-anchor="middle">MP-QUIC Draft</text></g>
+</g>
+</svg></figure>
+  <nav class="chap-strip" aria-label="Chapters" style="margin-top:32px">
+    <a class="chap" href="#/2"><span class="cn">01 - S02-03</span><span class="ct">Why Replace TCP?</span><span class="cs">Ossification &amp; 3-Lens Matrix</span></a>
+    <a class="chap" href="#/4"><span class="cn">02 - S04-06</span><span class="ct">QUIC Wire Engine</span><span class="cs">Endpoint Map, Ablation &amp; Recovery</span></a>
+    <a class="chap" href="#/7"><span class="cn">03 - S07-08</span><span class="ct">Lossy-WAN Pareto</span><span class="cs">Goodput/CPU &amp; RFC Defense FAQ</span></a>
+  </nav>
+  <div class="keys" aria-label="Keyboard Shortcuts">
+    <span class="k"><kbd>&larr;</kbd><kbd>&rarr;</kbd> Navigate</span>
+    <span class="k"><kbd>S</kbd> Presenter Mode</span>
+    <span class="k"><kbd>O</kbd> Overview</span>
+    <span class="k"><kbd>T</kbd> Theme</span>
+    <span class="k"><kbd>N</kbd> Notes</span>
+  </div>
+  <aside class="notes">
+    <div class="script">
+      <div class="script-step">
+        <span class="stage-cue">Gaze: One-line subtitle under title</span>
+        <p>Welcome everyone. HTTP/2 promised to solve web concurrency by multiplexing dozens of requests onto one TCP socket, yet on a 2% lossy mobile network HTTP/2 actually trails six parallel HTTP/1.1 connections. Today we dissect how <strong>QUIC and HTTP/3 move transport state into encrypted UDP frames</strong> to eliminate kernel head-of-line blocking.</p>
+      </div>
+      <div class="script-step">
+        <span class="stage-cue">Gesture: Five-stage packet pipeline 01 to 05</span>
+        <p>Walk left to right across the five stages. Connection IDs decouple sessions from client IP addresses, TLS 1.3 handshake messages ride inside initial QUIC CRYPTO frames, and <strong>per-stream reorder buffers pair with monotonic packet numbers</strong> so one lost datagram never stalls unrelated assets.</p>
+      </div>
+    </div>
+    <div class="qa">
+      <p><strong>Defense Memo (Cover)</strong> -- "Why build QUIC over UDP instead of defining a new IP protocol number?" -> Consumer NATs and enterprise firewalls drop unknown IP protocol numbers like SCTP (132), whereas UDP port 443 traverses >95% of internet paths unmodified.</p>
+    </div>
+  </aside>
+</section>
+
+<!-- ============================== 02 - EVALUATION AXES ============================== -->
+<section class="slide s" data-title="Transport Ossification &amp; Axes">
+  <header class="s-head">
+    <div class="s-kicker"><span class="chip">Ch 1 - Framing</span><span>Why Kernel TCP Could Not Simply Be Patched</span></div>
+    <h2 class="s-title">3 Axes x 3 Lenses -- Escaping TCP Head-of-Line Stall &amp; Ossification</h2>
+  </header>
+  <div class="s-body">
+    <figure class="fig"><svg class="dg" viewBox="0 0 1744 450" role="img" aria-labelledby="q02-t q02-d">
+<title id="q02-t">Transport Evaluation Grid and Ossification Spectrum</title>
+<desc id="q02-d">Left evaluates Handshake, Multiplexing, and Mobility across Latency, CPU Efficiency, and Middlebox Traversal lenses; right contrasts four web transport stacks.</desc>
+<text class="t-k" x="4" y="24">A. 3 AXES x 3 LENSES -- WEB TRANSPORT EVALUATION FRAMEWORK</text>
+<g><rect class="bx-soft" x="200" y="44" width="212" height="72" rx="6"/><text class="t-b" x="216" y="74" style="font-weight:700;fill:var(--text-1)">T1 Tail Latency</text><text class="t-s" x="216" y="100">RTTs &amp; loss isolation</text></g>
+<g><rect class="bx-soft" x="424" y="44" width="212" height="72" rx="6"/><text class="t-b" x="440" y="74" style="font-weight:700;fill:var(--text-1)">T2 Host CPU</text><text class="t-s" x="440" y="100">Lower cycles = higher</text></g>
+<g><rect class="bx-soft" x="648" y="44" width="212" height="72" rx="6"/><text class="t-b" x="664" y="74" style="font-weight:700;fill:var(--text-1)">T3 Deployability</text><text class="t-s" x="664" y="100">NAT &amp; middlebox survival</text></g>
+<g><rect class="bx-soft" x="4" y="128" width="184" height="88" rx="6"/><text class="t-h" x="20" y="166">Handshake</text><text class="t-s" x="20" y="196">TCP + TLS fusion</text></g>
+<g><rect class="bx-soft" x="4" y="228" width="184" height="88" rx="6"/><text class="t-h" x="20" y="266">Streams</text><text class="t-s" x="20" y="296">Packet loss HoL</text></g>
+<g><rect class="bx-soft" x="4" y="328" width="184" height="88" rx="6"/><text class="t-h" x="20" y="366">Mobility</text><text class="t-s" x="20" y="396">4-tuple vs CID</text></g>
+<g><rect class="bx" x="200" y="128" width="212" height="88" rx="6"/><text class="t-b" x="306" y="178" text-anchor="middle">1-RTT / 0-RTT setup</text></g>
+<g><rect class="bx-acc" x="200" y="228" width="212" height="88" rx="6"/><text class="t-b" x="306" y="278" text-anchor="middle">Per-stream queues</text></g>
+<g><rect class="bx" x="200" y="328" width="212" height="88" rx="6"/><text class="t-b" x="306" y="378" text-anchor="middle">Seamless roaming</text></g>
+<g><rect class="bx" x="424" y="128" width="212" height="88" rx="6"/><text class="t-b" x="530" y="178" text-anchor="middle">AEAD per packet</text></g>
+<g><rect class="bx" x="424" y="228" width="212" height="88" rx="6"/><text class="t-b" x="530" y="278" text-anchor="middle">UDP GSO / GRO batch</text></g>
+<g><rect class="bx" x="424" y="328" width="212" height="88" rx="6"/><text class="t-b" x="530" y="378" text-anchor="middle">eBPF CID steering</text></g>
+<g><rect class="bx" x="648" y="128" width="212" height="88" rx="6"/><text class="t-b" x="754" y="178" text-anchor="middle">Encrypted wire hdrs</text></g>
+<g><rect class="bx" x="648" y="228" width="212" height="88" rx="6"/><text class="t-b" x="754" y="278" text-anchor="middle">User-space updates</text></g>
+<g><rect class="bx-acc" x="648" y="328" width="212" height="88" rx="6"/><text class="t-b" x="754" y="378" text-anchor="middle">Alt-Svc happy-eyeballs</text></g>
+
+<text class="t-k" x="916" y="24">B. TRANSPORT EVOLUTION -- ESCAPING MIDDLEBOX OSSIFICATION</text>
+<line class="ln-acc" x1="924" y1="92" x2="1720" y2="92" marker-end="url(#dg-ah-acc)"/>
+<g><rect class="bx-acc" x="916" y="128" width="190" height="288" rx="6"/><text class="t-k" x="932" y="160">01 HTTP/3 QUIC</text><text class="t-h" x="932" y="196">UDP + TLS 1.3</text><text class="t-s" x="932" y="232">Encrypted transport</text><text class="t-s" x="932" y="260">Zero TCP HoL stall</text><text class="t-acc t-s" x="932" y="388">1-RTT / 0-RTT</text></g>
+<g><rect class="bx" x="1120" y="128" width="190" height="288" rx="6"/><text class="t-k" x="1136" y="160">02 HTTP/2 TCP</text><text class="t-h" x="1136" y="196">Single Byte Pipe</text><text class="t-s" x="1136" y="232">Kernel NIC TSO mature</text><text class="t-s" x="1136" y="260">1 lost pkt stalls all</text><text class="t-s" x="1136" y="388">2-3 RTT cold</text></g>
+<g><rect class="bx" x="1324" y="128" width="190" height="288" rx="6"/><text class="t-k" x="1340" y="160">03 WEBRTC SCTP</text><text class="t-h" x="1340" y="196">SCTP/DTLS/UDP</text><text class="t-s" x="1340" y="232">Partial reliability</text><text class="t-s" x="1340" y="260">4-way DTLS + SCTP</text><text class="t-s" x="1340" y="388">3-4 RTT setup</text></g>
+<g><rect class="bx" x="1528" y="128" width="208" height="288" rx="6"/><text class="t-k" x="1544" y="160">04 NATIVE SCTP</text><text class="t-h" x="1544" y="196">IP Protocol 132</text><text class="t-s" x="1544" y="232">Clean kernel streams</text><text class="t-s" x="1544" y="260">Dropped by home NATs</text><text class="t-warn t-s" x="1544" y="388">Blocked on WAN</text></g>
+</svg></figure>
+    <div class="strip">
+      <div class="c primary compact"><p class="c-k">Rule 1 - Encrypt Headers</p><p class="big-p"><strong>AEAD-protected packet numbers</strong> stop middlebox meddling</p></div>
+      <div class="c primary compact"><p class="c-k">Rule 2 - Fuse Handshakes</p><p class="big-p"><strong>Transport + TLS 1.3 in 1 RTT</strong> (0-RTT on resumption)</p></div>
+      <div class="c primary compact"><p class="c-k">Rule 3 - Isolate Streams</p><p class="big-p"><strong>Per-stream byte offsets</strong> confine packet loss to 1 resource</p></div>
+    </div>
+  </div>
+  <footer class="s-foot"><span class="s-src">Source: Langley et al. (SIGCOMM 2017) &amp; IETF RFC 9000 Section 1-2</span><span class="s-pg">02 / 8</span></footer>
+  <aside class="notes">
+    <div class="script">
+      <div class="script-step">
+        <span class="stage-cue">Gaze: Left 3x3 transport grid (Panel A)</span>
+        <p>Why couldn't we just add stream IDs to TCP options? Check the three lenses on the left grid: T1 tail latency, T2 host CPU efficiency, and T3 real-world middlebox deployability. Years of transparent proxies inspecting cleartext TCP headers ossified the wire format so severely that <strong>new TCP options routinely get stripped or reset</strong>.</p>
+      </div>
+      <div class="script-step">
+        <span class="stage-cue">Gaze: Right transport evolution 01 to 04 (Panel B)</span>
+        <p>Look across the four stacks on the right. Native SCTP solved multi-streaming twenty years ago, yet home routers drop IP protocol 132 packets on sight. By encapsulating transport headers inside UDP and encrypting almost every byte, <strong>QUIC evolves at user-space application cadence</strong> without waiting a decade for OS kernel upgrades.</p>
+      </div>
+    </div>
+    <div class="qa">
+      <p><strong>Defense Memo (Framing)</strong> -- "What happens on the ~5% of enterprise networks that block UDP port 443?" -> Browsers race HTTP/3 over UDP against HTTP/2 over TCP via Alt-Svc Happy Eyeballs and fall back seamlessly within tens of milliseconds.</p>
+    </div>
+  </aside>
+</section>
+
+<!-- ============================== 03 - 3-LENS MATRIX ============================== -->
+<section class="slide s" data-title="3-Lens Transport Stack Matrix">
+  <header class="s-head">
+    <div class="s-kicker"><span class="chip">Ch 1 - Framing</span><span>Click any stack row to inspect wire proofs &amp; CPU trade-offs</span></div>
+    <h2 class="s-title">Web Transport &amp; Multiplexing Stack Comparison Matrix</h2>
+  </header>
+  <div class="s-body">
+    <div class="mx-wrap" data-widget="matrix">
+      <div class="mx-left">
+        <div class="mx-bar">
+          <div class="tabs" role="tablist" aria-label="Lens selector">
+            <button class="tab" type="button" role="tab" data-lens="t1">T1 Latency &amp; Loss</button>
+            <button class="tab" type="button" role="tab" data-lens="t2">T2 Host CPU Efficiency</button>
+            <button class="tab" type="button" role="tab" data-lens="t3">T3 Mobility &amp; Evolution</button>
+          </div>
+          <div class="tabs" aria-label="Cohort scope">
+            <button class="tab sm" type="button" data-view="core">Core Stacks</button>
+            <button class="tab sm" type="button" data-view="full">Full View</button>
+          </div>
+        </div>
+        <div class="mx-scroll tscroll" aria-live="polite"></div>
+        <div class="hstack" style="justify-content:space-between">
+          <p class="mx-foot fn"></p>
+          <div class="glegend"><span class="gr" data-g="1">Lowest</span><span class="gr" data-g="2">Low</span><span class="gr" data-g="3">Low-Mid</span><span class="gr" data-g="4">Mid</span><span class="gr" data-g="5">Mid-High</span><span class="gr" data-g="6">High</span><span class="gr" data-g="7">Highest</span><span class="gr goal">Target</span><span class="gr na">N/A</span></div>
+        </div>
+      </div>
+      <div class="insp c" aria-live="polite"></div>
+    </div>
+  </div>
+  <footer class="s-foot"><span class="s-src">Source: data/matrix-data.js - RFC 9000/9114, RFC 9113 (HTTP/2), RFC 8831 (WebRTC SCTP)</span><span class="s-pg">03 / 8</span></footer>
+  <aside class="notes">
+    <div class="script">
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="lens:t1">Click: T1 Latency &amp; Loss</button>
+        <button type="button" class="act-cue" data-act="tool:quicv1">Click: HTTP/3 QUIC v1</button>
+        <p>Explore the matrix to compare every transport tradeoff. Under T1 Latency, <strong>HTTP/3 over QUIC v1</strong> leads across handshake RTTs, stream loss isolation, and 256-range ACK recovery, cutting P99 time-to-first-byte by 42% under 2% packet loss.</p>
+      </div>
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="tool:h2tcp">Click: HTTP/2 over TCP</button>
+        <button type="button" class="act-cue" data-act="lens:t2">Click: T2 Host CPU</button>
+        <p>Now select HTTP/2 over TCP and switch to T2 Host CPU Efficiency. Here TCP fights back hard: mature kernel TSO and NIC hardware offloads still hold a 10 to 20 percent CPU edge on lossless datacenter fiber.</p>
+      </div>
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="lens:t3">Click: T3 Mobility &amp; Evolution</button>
+        <button type="button" class="act-cue" data-act="view:full">Click: Full View</button>
+        <button type="button" class="act-cue" data-act="view:core">Click: Core Stacks</button>
+        <p>Switch to T3 Mobility, open Full View to inspect HTTP/1.1 connection sharding, and return to Core Stacks. Only <strong>Connection ID routing survives cellular handoffs cleanly</strong> while Multipath QUIC remains separated as an upcoming IETF draft target.</p>
+      </div>
+    </div>
+    <div class="qa">
+      <p><strong>Defense Memo (Matrix)</strong> -- "Should internal microservice meshes inside a lossless datacenter switch from HTTP/2 to HTTP/3?" -> Usually no. On 0.001% loss intra-AZ links with 100GbE TCP offload NICs, kernel TCP+TLS1.3 consumes fewer CPU cycles per gigabit than user-space QUIC.</p>
+    </div>
+  </aside>
+</section>
+
+<!-- ============================== 04 - ARCHITECTURE MAP ============================== -->
+<section class="slide s" data-title="QUIC Endpoint Architecture Map">
+  <header class="s-head">
+    <div class="s-kicker"><span class="chip">Ch 2 - Protocol Core</span><span>Click any SVG block to inspect RFC wire contracts</span></div>
+    <h2 class="s-title">User-Space QUIC Endpoint -- eBPF CID Steering to RFC 9002 Recovery</h2>
+  </header>
+  <div class="s-body">
+    <div class="am-wrap" data-widget="select" data-initial="demux">
+      <figure class="fig"><svg class="dg am-svg" viewBox="0 0 1160 660" role="group" aria-labelledby="q04-t q04-d">
+<title id="q04-t">QUIC User-Space Endpoint Architecture Map</title>
+<desc id="q04-d">Clickable architecture map showing UDP GSO/eBPF CID Demux at ingress, TLS 1.3 Crypto, Stream Multiplexer, and QPACK in the middle, and Loss Detection + BBRv3 at the base.</desc>
+<g><rect class="bx-zone" x="4" y="20" width="1152" height="104" rx="8"/></g>
+<g><rect class="pill-bg" x="20" y="6" width="232" height="26" rx="13"/><text class="t-k" x="136" y="23" text-anchor="middle">UDP SOCKET &amp; CID STEERING</text></g>
+<g><rect class="bx-zone" x="4" y="158" width="1152" height="290" rx="8"/></g>
+<g><rect class="pill-bg" x="20" y="144" width="248" height="26" rx="13"/><text class="t-k" x="144" y="161" text-anchor="middle">USER-SPACE QUIC &amp; HTTP/3</text></g>
+<g><rect class="bx-zone" x="4" y="482" width="1152" height="156" rx="8"/></g>
+<g><rect class="pill-bg" x="20" y="468" width="248" height="26" rx="13"/><text class="t-k" x="144" y="485" text-anchor="middle">RECOVERY &amp; PACING ENGINE</text></g>
+
+<line class="ln" x1="280" y1="108" x2="280" y2="180" marker-end="url(#dg-ah)"/>
+<line class="ln" x1="880" y1="108" x2="880" y2="180" marker-end="url(#dg-ah)"/>
+<path class="ln" d="M280,264 V300 H460 V334" marker-end="url(#dg-ah)"/>
+<path class="ln" d="M880,264 V300 H640 V334" marker-end="url(#dg-ah)"/>
+<line class="ln-dash" x1="744" y1="376" x2="852" y2="376" marker-end="url(#dg-ah-dash)"/>
+<line class="ln-acc" x1="550" y1="510" x2="550" y2="420" marker-end="url(#dg-ah-acc)"/>
+
+<g class="am-node" data-key="demux" role="button" aria-label="UDP GSO/GRO &amp; eBPF CID Demux">
+  <rect class="box" x="24" y="40" width="1112" height="66" rx="6"/>
+  <text class="nm" x="44" y="81">UDP GSO/GRO &amp; eBPF CID Demux</text>
+  <text class="rl" x="456" y="81">64-datagram batch syscalls + Destination CID worker routing</text>
+  <g><rect class="pill-good" x="968" y="59" width="148" height="28" rx="14"/><text class="t-s" x="1042" y="78" text-anchor="middle">Kernel Offload</text></g>
+</g>
+<g class="am-node" data-key="tls13" role="button" aria-label="quic-tls13-aead">
+  <rect class="box" x="24" y="182" width="500" height="82" rx="6"/>
+  <text class="nm" x="44" y="216">quic-tls13-aead</text>
+  <text class="rl" x="44" y="244">CRYPTO frames + header protection + 0-RTT keys</text>
+  <g><rect class="pill-good" x="404" y="194" width="100" height="26" rx="13"/><text class="t-s" x="454" y="212" text-anchor="middle">RFC 9001</text></g>
+</g>
+<g class="am-node" data-key="streams" role="button" aria-label="stream-multiplexer">
+  <rect class="box" x="636" y="182" width="500" height="82" rx="6"/>
+  <text class="nm" x="656" y="216">stream-multiplexer</text>
+  <text class="rl" x="656" y="244">Per-stream ROB + MAX_STREAM_DATA credits</text>
+  <g><rect class="pill-good" x="1016" y="194" width="100" height="26" rx="13"/><text class="t-s" x="1066" y="212" text-anchor="middle">RFC 9000</text></g>
+</g>
+<g class="am-node" data-key="qpack" role="button" aria-label="h3-qpack-codec">
+  <rect class="box" x="356" y="336" width="386" height="82" rx="6"/>
+  <text class="nm" x="376" y="370">h3-qpack-codec</text>
+  <text class="rl" x="376" y="398">Static + non-blocking dynamic table</text>
+  <g><rect class="pill-good" x="628" y="348" width="96" height="26" rx="13"/><text class="t-s" x="676" y="366" text-anchor="middle">RFC 9204</text></g>
+</g>
+<g class="am-node design" data-key="mpquic" role="button" aria-label="multipath-scheduler">
+  <rect class="box" x="856" y="336" width="280" height="82" rx="6"/>
+  <text class="nm" x="876" y="370">mp-quic</text>
+  <text class="rl" x="876" y="398">Simultaneous Wi-Fi + 5G striping</text>
+  <g><rect class="pill-bg" x="1032" y="348" width="88" height="26" rx="13"/><text class="t-s" x="1076" y="366" text-anchor="middle">IETF Draft</text></g>
+</g>
+<g class="am-node" data-key="recovery" role="button" aria-label="pkt-loss-and-bbr">
+  <rect class="box" x="24" y="512" width="1112" height="96" rx="6"/>
+  <text class="nm" x="44" y="554">monotonic-loss-detector &amp; bbr-pacer</text>
+  <text class="rl" x="44" y="586">Exact RTT sampling (zero retransmit ambiguity) + 256 ACK ranges + EDT pacing</text>
+  <g><rect class="pill-good" x="968" y="538" width="148" height="28" rx="14"/><text class="t-s" x="1042" y="557" text-anchor="middle">RFC 9002</text></g>
+</g>
+</svg></figure>
+      <div class="vstack" style="min-height:0">
+        <div class="c acc" data-panel="demux"><h3 class="c-h">UDP GSO/GRO &amp; eBPF Demux</h3>
+          <div class="kv-row"><span class="fn">Input</span><span>UDP port 443 datagram burst</span></div>
+          <div class="kv-row"><span class="fn">Role</span><span>SO_REUSEPORT eBPF routes DCID to core</span></div>
+          <div class="kv-row"><span class="fn">Output</span><span>64 KB coalesced GSO/GRO batch</span></div>
+          <div class="kv-row"><span class="fn">Boundary</span><span>Preserves CPU affinity across IP roam</span></div>
+          <div class="hstack" style="margin-top:10px"><span class="bd impl">Linux 5.x+</span></div></div>
+        <div class="c acc" data-panel="tls13" hidden><h3 class="c-h">quic-tls13-aead (RFC 9001)</h3>
+          <div class="kv-row"><span class="fn">Input</span><span>CRYPTO frames + Initial/1-RTT secrets</span></div>
+          <div class="kv-row"><span class="fn">Role</span><span>Per-packet AEAD + header mask XOR</span></div>
+          <div class="kv-row"><span class="fn">Output</span><span>Authenticated frames + 0-RTT tickets</span></div>
+          <div class="kv-row"><span class="fn">Boundary</span><span>Drops unauthenticated middlebox injects</span></div>
+          <div class="hstack" style="margin-top:10px"><span class="bd impl">RFC 9001</span></div></div>
+        <div class="c acc" data-panel="streams" hidden><h3 class="c-h">stream-multiplexer (RFC 9000)</h3>
+          <div class="kv-row"><span class="fn">Input</span><span>STREAM(id, offset, len, fin) frames</span></div>
+          <div class="kv-row"><span class="fn">Role</span><span>Independent reorder queues &amp; credit</span></div>
+          <div class="kv-row"><span class="fn">Output</span><span>In-order byte slices to HTTP/3 reader</span></div>
+          <div class="kv-row"><span class="fn">Boundary</span><span>Dual stream + connection flow limits</span></div>
+          <div class="hstack" style="margin-top:10px"><span class="bd impl">RFC 9000</span></div></div>
+        <div class="c acc" data-panel="qpack" hidden><h3 class="c-h">h3-qpack-codec (RFC 9204)</h3>
+          <div class="kv-row"><span class="fn">Input</span><span>HTTP/3 HEADERS + encoder stream</span></div>
+          <div class="kv-row"><span class="fn">Role</span><span>99-entry static + gated dynamic table</span></div>
+          <div class="kv-row"><span class="fn">Output</span><span>Decoded HTTP fields without HoL stall</span></div>
+          <div class="kv-row"><span class="fn">Boundary</span><span>Bounds blocked streams via SETTINGS</span></div>
+          <div class="hstack" style="margin-top:10px"><span class="bd impl">RFC 9204</span></div></div>
+        <div class="c muted" data-panel="mpquic" hidden><h3 class="c-h">mp-quic-sched (IETF Draft)</h3>
+          <div class="kv-row"><span class="fn">Input</span><span>Per-path Packet Number spaces</span></div>
+          <div class="kv-row"><span class="fn">Role</span><span>Concurrent Wi-Fi + 5G bandwidth bond</span></div>
+          <div class="kv-row"><span class="fn">Output</span><span>Path-aware ACK &amp; scheduler split</span></div>
+          <div class="kv-row"><span class="fn">Boundary</span><span>Draft specification -- disabled in v1</span></div>
+          <div class="hstack" style="margin-top:10px"><span class="bd design">IETF Draft</span></div></div>
+        <div class="c acc" data-panel="recovery" hidden><h3 class="c-h">monotonic-loss &amp; bbr-pacer</h3>
+          <div class="kv-row"><span class="fn">Input</span><span>ACK(largest, delay, 256 ranges)</span></div>
+          <div class="kv-row"><span class="fn">Role</span><span>Packet/time threshold loss + BBR pacing</span></div>
+          <div class="kv-row"><span class="fn">Output</span><span>Retransmitted frames in new Packet #</span></div>
+          <div class="kv-row"><span class="fn">Boundary</span><span>3-packet or 9/8 RTT loss declaration</span></div>
+          <div class="hstack" style="margin-top:10px"><span class="bd impl">RFC 9002</span></div></div>
+      </div>
+    </div>
+  </div>
+  <footer class="s-foot"><span class="s-src">Source: IETF RFC 9000, 9001, 9002, 9114, 9204 &amp; Linux UDP_SEGMENT</span><span class="s-pg">04 / 8</span></footer>
+  <aside class="notes">
+    <div class="script">
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="select:demux">Click: eBPF Demux</button>
+        <button type="button" class="act-cue" data-act="select:tls13">Click: quic-tls13-aead</button>
+        <button type="button" class="act-cue" data-act="select:streams">Click: stream-multiplexer</button>
+        <p>Click each block to trace a packet from NIC to HTTP/3. At ingress, an <strong>eBPF SO_REUSEPORT filter inspects the Destination Connection ID</strong> so roaming clients always land on the exact same worker thread, where TLS 1.3 removes header protection and feeds independent stream queues. Every packet header stays authenticated end to end.</p>
+      </div>
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="select:qpack">Click: h3-qpack-codec</button>
+        <button type="button" class="act-cue" data-act="select:mpquic">Click: mp-quic-sched</button>
+        <button type="button" class="act-cue" data-act="select:recovery">Click: monotonic-loss</button>
+        <p>Above stream multiplexing, <strong>h3-qpack-codec</strong> decodes headers out of order while active multipath striping stays gated in the dashed draft module. At the bottom, <strong>monotonic-loss-detector</strong> combines 256 ACK ranges with host-subtracted ack_delay to feed clean RTT signals into BBR pacing.</p>
+      </div>
+    </div>
+    <div class="qa">
+      <p><strong>Defense Memo (Architecture Map)</strong> -- "Why encrypt even the packet number header with a separate mask?" -> If packet numbers or ACK frames travelled in cleartext, Carrier-Grade NATs and TCP-spoofing middleboxes would quickly ossify around them and break future QUIC versions.</p>
+    </div>
+  </aside>
+</section>
+
+<!-- ============================== 05 - COUNTERFACTUAL TOGGLES ============================== -->
+<section class="slide s" data-title="Counterfactual Protocol Ablation">
+  <header class="s-head">
+    <div class="s-kicker"><span class="chip">Ch 2 - Protocol Core</span><span>Toggle 1 QUIC pillar OFF to measure user-visible regression</span></div>
+    <h2 class="s-title">Counterfactual Ablation -- Isolating Streams, Fused TLS &amp; CID Roaming</h2>
+  </header>
+  <div class="s-body">
+    <div class="cols" style="grid-template-columns:420px minmax(0,1fr);flex:1 1 auto" data-widget="cf">
+      <div class="vstack" role="group" aria-label="QUIC feature switches">
+        <button class="sw" type="button" role="switch" data-cf="streams"><span class="knob" aria-hidden="true"></span><span class="swl"><span class="swn">per-stream-queues</span><span class="sws">Independent stream reorder buffers</span></span><span class="swst">ON</span></button>
+        <button class="sw" type="button" role="switch" data-cf="handshake"><span class="knob" aria-hidden="true"></span><span class="swl"><span class="swn">fused-1rtt-tls13</span><span class="sws">Combined transport + crypto setup</span></span><span class="swst">ON</span></button>
+        <button class="sw" type="button" role="switch" data-cf="cid"><span class="knob" aria-hidden="true"></span><span class="swl"><span class="swn">cid-nat-migration</span><span class="sws">IP-independent session routing</span></span><span class="swst">ON</span></button>
+        <p class="fn">Disable 1 switch at a time; click again to restore full QUIC v1</p>
+      </div>
+      <div class="vstack" style="min-height:0">
+        <div class="vstack" data-variant="all">
+          <figure class="fig"><svg class="dg" viewBox="0 0 1240 280" role="img" aria-labelledby="q05a-t q05a-d">
+<title id="q05a-t">Full QUIC v1 Stack Active</title>
+<desc id="q05a-d">Independent stream buffers, 0-RTT session resumption, and Connection ID migration operating together.</desc>
+<line class="ln-acc" x1="276" y1="140" x2="332" y2="140" marker-end="url(#dg-ah-acc)"/>
+<line class="ln-acc" x1="588" y1="140" x2="644" y2="140" marker-end="url(#dg-ah-acc)"/>
+<line class="ln-acc" x1="900" y1="140" x2="956" y2="140" marker-end="url(#dg-ah-acc)"/>
+<g><rect class="bx-acc" x="16" y="56" width="256" height="168" rx="8"/><text class="t-k" x="36" y="92">01 STREAM ISOLATION</text><text class="t-h" x="36" y="130">Per-Stream Buffer</text><text class="t-s" x="36" y="164">Loss stalls 1 stream only</text><g><rect class="pill-good" x="36" y="182" width="96" height="26" rx="13"/><text class="t-s" x="84" y="200" text-anchor="middle">Active ON</text></g></g>
+<g><rect class="bx-acc" x="336" y="56" width="248" height="168" rx="8"/><text class="t-k" x="356" y="92">02 FUSED TLS 1.3</text><text class="t-h" x="356" y="130">1-RTT / 0-RTT</text><text class="t-s" x="356" y="164">GET sent on first flight</text><g><rect class="pill-good" x="356" y="182" width="96" height="26" rx="13"/><text class="t-s" x="404" y="200" text-anchor="middle">Active ON</text></g></g>
+<g><rect class="bx-acc" x="648" y="56" width="248" height="168" rx="8"/><text class="t-k" x="668" y="92">03 CONNECTION ID</text><text class="t-h" x="668" y="130">PATH_CHALLENGE</text><text class="t-s" x="668" y="164">Zero-drop Wi-Fi-&gt;5G handoff</text><g><rect class="pill-good" x="668" y="182" width="96" height="26" rx="13"/><text class="t-s" x="716" y="200" text-anchor="middle">Active ON</text></g></g>
+<g><rect class="bx-acc" x="960" y="56" width="264" height="168" rx="8"/><text class="t-k" x="980" y="92">04 OUTCOME</text><text class="t-h" x="980" y="130">Loss-Resilient Web</text><text class="t-s" x="980" y="164">-42% P99 TTFB on 2% loss</text><g><rect class="pill-good" x="980" y="182" width="124" height="26" rx="13"/><text class="t-s" x="1042" y="200" text-anchor="middle">RFC Verified</text></g></g>
+</svg></figure>
+          <div class="cols r-5-7">
+            <div class="c compact"><p class="c-k">Broken Guarantee</p><p>None -- loss isolation, 1-RTT/0-RTT setup, and mobility active</p></div>
+            <div class="c primary compact"><p class="c-k">Mobile QoE Profile</p><p><strong>-42% P99 TTFB @ 2% loss &amp; 0% stream drops across Wi-Fi-&gt;5G</strong></p></div>
+          </div>
+        </div>
+        <div class="vstack" data-variant="streams" hidden>
+          <figure class="fig"><svg class="dg" viewBox="0 0 1240 280" role="img" aria-labelledby="q05s-t q05s-d">
+<title id="q05s-t">Per-Stream Reorder Isolation Disabled (TCP Byte-Stream Mode)</title>
+<desc id="q05s-d">Collapsing streams into a single ordered byte queue causes one lost UDP packet to block all 32 concurrent HTTP responses.</desc>
+<line class="ln-hot" x1="276" y1="140" x2="332" y2="140" marker-end="url(#dg-ah-hot)"/>
+<line class="ln-dash" x1="588" y1="140" x2="644" y2="140" marker-end="url(#dg-ah-dash)"/>
+<line class="ln" x1="900" y1="140" x2="956" y2="140" marker-end="url(#dg-ah)"/>
+<g><rect class="bx-hot" x="16" y="56" width="256" height="168" rx="8"/><text class="t-k t-warn" x="36" y="92">01 ISOLATION - OFF</text><text class="t-h" x="36" y="130">Global Byte FIFO</text><text class="t-s" x="36" y="164">1 drop stalls all 32 streams</text><g><rect class="pill-bad" x="36" y="182" width="124" height="26" rx="13"/><text class="t-s" x="98" y="200" text-anchor="middle">TCP HoL Stall</text></g></g>
+<g><rect class="bx" x="336" y="56" width="248" height="168" rx="8"/><text class="t-k" x="356" y="92">02 FUSED TLS 1.3</text><text class="t-h" x="356" y="130">1-RTT / 0-RTT</text><text class="t-s" x="356" y="164">Fast connect preserved</text></g>
+<g><rect class="bx" x="648" y="56" width="248" height="168" rx="8"/><text class="t-k" x="668" y="92">03 CONNECTION ID</text><text class="t-h" x="668" y="130">PATH_CHALLENGE</text><text class="t-s" x="668" y="164">Mobility intact</text></g>
+<g><rect class="bx-dash" x="960" y="56" width="264" height="168" rx="8"/><text class="t-k" x="980" y="92">04 OUTCOME</text><text class="t-h" x="980" y="130">32-Stream Freeze</text><text class="t-s" x="980" y="164">2.4x worse P99 load @ 2% loss</text></g>
+</svg></figure>
+          <div class="cols r-5-7">
+            <div class="c compact warn"><p class="c-k">Broken Guarantee</p><p>Stream independence -- reverts to single FIFO TCP byte queue</p></div>
+            <div class="c compact warn"><p class="c-k">Measured Regression</p><p>1 dropped packet stalls all 32 assets; P99 load jumps 2.4x</p></div>
+          </div>
+        </div>
+        <div class="vstack" data-variant="handshake" hidden>
+          <figure class="fig"><svg class="dg" viewBox="0 0 1240 280" role="img" aria-labelledby="q05h-t q05h-d">
+<title id="q05h-t">Fused Transport + TLS Handshake Disabled</title>
+<desc id="q05h-d">Separating transport SYN/ACK from TLS key exchange adds 1 to 2 extra round-trips before the first HTTP byte.</desc>
+<line class="ln" x1="276" y1="140" x2="332" y2="140" marker-end="url(#dg-ah)"/>
+<line class="ln-hot" x1="588" y1="140" x2="644" y2="140" marker-end="url(#dg-ah-hot)"/>
+<line class="ln" x1="900" y1="140" x2="956" y2="140" marker-end="url(#dg-ah)"/>
+<g><rect class="bx" x="16" y="56" width="256" height="168" rx="8"/><text class="t-k" x="36" y="92">01 STREAM ISOLATION</text><text class="t-h" x="36" y="130">Per-Stream Buffer</text><text class="t-s" x="36" y="164">Steady transfer unaffected</text></g>
+<g><rect class="bx-hot" x="336" y="56" width="248" height="168" rx="8"/><text class="t-k t-warn" x="356" y="92">02 FUSED TLS - OFF</text><text class="t-h" x="356" y="130">Layered SYN + TLS</text><text class="t-s" x="356" y="164">2-3 RTTs before HTTP GET</text><g><rect class="pill-bad" x="356" y="182" width="128" height="26" rx="13"/><text class="t-s" x="420" y="200" text-anchor="middle">+120 ms Mobile</text></g></g>
+<g><rect class="bx" x="648" y="56" width="248" height="168" rx="8"/><text class="t-k" x="668" y="92">03 CONNECTION ID</text><text class="t-h" x="668" y="130">PATH_CHALLENGE</text><text class="t-s" x="668" y="164">Mobility intact</text></g>
+<g><rect class="bx-dash" x="960" y="56" width="264" height="168" rx="8"/><text class="t-k" x="980" y="92">04 OUTCOME</text><text class="t-h" x="980" y="130">Cold-Start Penalty</text><text class="t-s" x="980" y="164">Short API calls double in TTFB</text></g>
+</svg></figure>
+          <div class="cols r-5-7">
+            <div class="c compact warn"><p class="c-k">Broken Guarantee</p><p>First-flight crypto -- serializes transport SYN before TLS 1.3</p></div>
+            <div class="c compact warn"><p class="c-k">Measured Regression</p><p>+1 to +2 RTTs (+120 ms on 60 ms mobile link) on every cold API call</p></div>
+          </div>
+        </div>
+        <div class="vstack" data-variant="cid" hidden>
+          <figure class="fig"><svg class="dg" viewBox="0 0 1240 280" role="img" aria-labelledby="q05c-t q05c-d">
+<title id="q05c-t">Connection ID Routing Disabled (4-Tuple Binding)</title>
+<desc id="q05c-d">Binding state to client IP:Port resets active downloads and video calls whenever a device switches from Wi-Fi to cellular.</desc>
+<line class="ln" x1="276" y1="140" x2="332" y2="140" marker-end="url(#dg-ah)"/>
+<line class="ln" x1="588" y1="140" x2="644" y2="140" marker-end="url(#dg-ah)"/>
+<line class="ln-hot" x1="900" y1="140" x2="956" y2="140" marker-end="url(#dg-ah-hot)"/>
+<g><rect class="bx" x="16" y="56" width="256" height="168" rx="8"/><text class="t-k" x="36" y="92">01 STREAM ISOLATION</text><text class="t-h" x="36" y="130">Per-Stream Buffer</text><text class="t-s" x="36" y="164">Static link works</text></g>
+<g><rect class="bx" x="336" y="56" width="248" height="168" rx="8"/><text class="t-k" x="356" y="92">02 FUSED TLS 1.3</text><text class="t-h" x="356" y="130">1-RTT / 0-RTT</text><text class="t-s" x="356" y="164">Initial connect fast</text></g>
+<g><rect class="bx-hot" x="648" y="56" width="248" height="168" rx="8"/><text class="t-k t-warn" x="668" y="92">03 CID MIGRATION - OFF</text><text class="t-h" x="668" y="130">4-Tuple IP Lock</text><text class="t-s" x="668" y="164">NAT rebind drops session</text><g><rect class="pill-bad" x="668" y="182" width="124" height="26" rx="13"/><text class="t-s" x="730" y="200" text-anchor="middle">Stream Reset</text></g></g>
+<g><rect class="bx-dash" x="960" y="56" width="264" height="168" rx="8"/><text class="t-k" x="980" y="92">04 OUTCOME</text><text class="t-h" x="980" y="130">Handoff Stall</text><text class="t-s" x="980" y="164">Full reconnect + cwnd collapse</text></g>
+</svg></figure>
+          <div class="cols r-5-7">
+            <div class="c compact warn"><p class="c-k">Broken Guarantee</p><p>4-tuple independence -- client IP change invalidates socket</p></div>
+            <div class="c compact warn"><p class="c-k">Measured Regression</p><p>100% session teardown + cold handshake during elevator Wi-Fi exit</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer class="s-foot"><span class="s-src">Source: Controlled netem 60 ms RTT / 2% loss &amp; Dual-NIC NAT rebinding testbed</span><span class="s-pg">05 / 8</span></footer>
+  <aside class="notes">
+    <div class="script">
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="cf:streams">Click: per-stream-queues OFF</button>
+        <button type="button" class="act-cue" data-act="cf:handshake">Click: fused-1rtt-tls13 OFF</button>
+        <p>People often ask which half of QUIC actually drives the speedup: 1-RTT handshakes or stream isolation? Toggle <strong>per-stream-queues OFF</strong> first: even with fast setup, losing a single packet freezes all 32 multiplexed web assets and multiplies P99 load latency 2.4x. Toggle <strong>fused-1rtt-tls13 OFF</strong> next: short API calls pay an extra 120 milliseconds before sending a single HTTP byte.</p>
+      </div>
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="cf:cid">Click: cid-nat-migration OFF</button>
+        <button type="button" class="act-cue" data-act="cf:all">Click: Restore All ON</button>
+        <p>Finally, flip <strong>cid-nat-migration OFF</strong>. The moment a user walks out of office Wi-Fi onto 5G, the changed source IP tears down active uploads and resets congestion windows to zero. Restoring all three switches shows why mobile apps gain across every percentile.</p>
+      </div>
+    </div>
+    <div class="qa">
+      <p><strong>Defense Memo (Ablation)</strong> -- "Doesn't connection migration let an attacker hijack a victim's IP address?" -> No. RFC 9000 Section 9 requires the server to send an unpredictable 8-byte PATH_CHALLENGE to the new IP and caps data to 3x bytes received until PATH_RESPONSE proves address ownership.</p>
+    </div>
+  </aside>
+</section>
+
+<!-- ============================== 06 - SEQUENCE STEPPER ============================== -->
+<section class="slide s" data-title="Handshake &amp; Recovery Stepper">
+  <header class="s-head">
+    <div class="s-kicker"><span class="chip">Ch 2 - Protocol Core</span><span>Step through stages 1-4 of a live QUIC connection</span></div>
+    <h2 class="s-title">QUIC Wire Lifecycle -- 1200 B Initial Guard to Seamless IP Migration</h2>
+  </header>
+  <div class="s-body">
+    <div class="stp wide" data-widget="stepper">
+      <div class="stp-flow">
+        <div class="stp-rail">
+          <button class="stp-dot" type="button" data-step="1"><span class="sn">1</span>1200 B Initial</button>
+          <button class="stp-dot" type="button" data-step="2"><span class="sn">2</span>1-RTT Streams</button>
+          <button class="stp-dot" type="button" data-step="3"><span class="sn">3</span>New-Pkt Retry</button>
+          <button class="stp-dot" type="button" data-step="4"><span class="sn">4</span>Path Migrate</button>
+        </div>
+        <figure class="fig"><svg class="dg" viewBox="0 0 1160 540" role="img" aria-labelledby="q06-t q06-d">
+<title id="q06-t">4-Stage QUIC Connection Lifecycle</title>
+<desc id="q06-d">Sequence from padded 1200-byte Initial datagram with ClientHello, 1-RTT multiplexed STREAM frames, monotonic packet-number retransmission, and Connection ID migration.</desc>
+<g data-steps="1">
+  <rect class="bx" x="24" y="24" width="1112" height="106" rx="8"/>
+  <text class="t-k" x="48" y="58">STEP 1 - ANTI-AMPLIFICATION INITIAL FLIGHT</text>
+  <text class="t-h" x="48" y="94">Client sends &gt;= 1200 B padded UDP Initial carrying TLS 1.3 ClientHello</text>
+  <text class="t-m" x="800" y="94">udp_len &gt;= 1200 B (3x cap)</text>
+</g>
+<line class="ln" x1="580" y1="130" x2="580" y2="158" marker-end="url(#dg-ah)"/>
+<g data-steps="2">
+  <rect class="bx" x="24" y="162" width="1112" height="106" rx="8"/>
+  <text class="t-k" x="48" y="196">STEP 2 - 1-RTT TRANSPORT PARAMS &amp; STREAM FRAMES</text>
+  <text class="t-h" x="48" y="232">Exchange flow-control limits in encrypted params and open streams 0, 4, 8</text>
+  <text class="t-m" x="800" y="232">STREAM(id=4, off=0)</text>
+</g>
+<line class="ln" x1="580" y1="268" x2="580" y2="296" marker-end="url(#dg-ah)"/>
+<g data-steps="3">
+  <rect class="bx" x="24" y="300" width="1112" height="106" rx="8"/>
+  <text class="t-k" x="48" y="334">STEP 3 - MONOTONIC PACKET-NUMBER LOSS RECOVERY</text>
+  <text class="t-h" x="48" y="370">Retransmit lost STREAM frame inside fresh Packet #N+k (exact RTT sample)</text>
+  <text class="t-m" x="800" y="370">pkt_num = 42 -&gt; new 57</text>
+</g>
+<line class="ln-acc" x1="580" y1="406" x2="580" y2="434" marker-end="url(#dg-ah-acc)"/>
+<g data-steps="4">
+  <rect class="bx-acc" x="24" y="438" width="1112" height="88" rx="8"/>
+  <text class="t-k" x="48" y="470">STEP 4 - PATH_CHALLENGE CONNECTION MIGRATION</text>
+  <text class="t-h" x="48" y="504">Validate new cellular IP with 8-byte token while rotating unlinkable CID</text>
+  <text class="t-m" x="800" y="504">PATH_RESPONSE(8 B)</text>
+</g>
+</svg></figure>
+      </div>
+      <div class="stp-panel c">
+        <div class="stp-card" data-step="1"><h4>1 - Padded Initial + ClientHello</h4><div class="eq">datagram_len &gt;= 1200 B</div><ul class="ul"><li>Blocks UDP amplification reflection attacks</li><li>Validates minimal path MTU on flight 1</li></ul></div>
+        <div class="stp-card" data-step="2" hidden><h4>2 - 1-RTT Keys &amp; Stream Credits</h4><div class="eq">initial_max_stream_data_bidi</div><ul class="ul"><li>Flow credits arrive inside TLS params</li><li>Client streams HTTP/3 GET immediately</li></ul></div>
+        <div class="stp-card" data-step="3" hidden><h4>3 - Fresh Packet # Retransmission</h4><div class="eq">retry(STREAM 4) -&gt; Pkt #57</div><ul class="ul"><li>Packet #42 is never reused on the wire</li><li>RTT = now - sent(57) - peer_ack_delay</li></ul></div>
+        <div class="stp-card" data-step="4" hidden><h4>4 - Unlinkable CID Rotation</h4><div class="eq">NEW_CONNECTION_ID + CHALLENGE</div><ul class="ul"><li>Switches to pre-issued fresh DCID on roam</li><li>Prevents passive ISP cross-network tracking</li></ul></div>
+        <div class="stp-nav"><button class="btn" type="button" data-nav="prev">Prev</button><button class="btn" type="button" data-nav="next">Next</button><span class="cnt">1 / 4</span></div>
+      </div>
+    </div>
+  </div>
+  <footer class="s-foot"><span class="s-src">Source: IETF RFC 9000 Sec 8, 9, 17 &amp; RFC 9002 Loss Detection Algorithm</span><span class="s-pg">06 / 8</span></footer>
+  <aside class="notes">
+    <div class="script">
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="step:1">Click: Step 1 1200 B Initial</button>
+        <button type="button" class="act-cue" data-act="step:2">Click: Step 2 1-RTT Streams</button>
+        <p>Trace the four wire invariants of a QUIC session. Step 1 mandates padding the very first UDP Initial packet to at least 1,200 bytes so spoofed source IPs cannot use QUIC servers as DDoS amplifiers. At Step 2, flow-control budgets ride directly inside encrypted transport parameters so <strong>stream 0, 4, and 8 launch in a single round-trip</strong>.</p>
+      </div>
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="step:3">Click: Step 3 New-Pkt Retry</button>
+        <button type="button" class="act-cue" data-act="step:4">Click: Step 4 Path Migrate</button>
+        <p>Step 3 shows RFC 9002's cleanest trick: when packet 42 drops, its STREAM frame is repackaged inside brand-new packet 57, giving the sender an unambiguous RTT measurement. Finally, Step 4 rotates to a <strong>fresh pre-shared Connection ID during path migration</strong> so passive observers cannot link your home Wi-Fi IP to your cellular IP.</p>
+      </div>
+    </div>
+    <div class="qa">
+      <p><strong>Defense Memo (Stepper)</strong> -- "Why client-initiated bidirectional stream IDs 0, 4, 8 instead of 1, 2, 3?" -> QUIC encodes two low bits into every stream ID: bit 0 picks client (0) vs server (1) initiator, and bit 1 picks bidirectional (0) vs unidirectional (1).</p>
+    </div>
+  </aside>
+</section>
+
+<!-- ============================== 07 - BENCHMARK & PARETO ============================== -->
+<section class="slide s" data-title="Lossy-Network Goodput Pareto">
+  <header class="s-head">
+    <div class="s-kicker"><span class="chip">Ch 3 - Evaluation</span><span>Declarative Results Engine - 3 Network Profiles</span><span class="sp"></span><span class="hstack" data-results="status"></span></div>
+    <h2 class="s-title">Multiplexed Web Goodput vs. Server CPU-Efficiency Pareto</h2>
+  </header>
+  <div class="s-body" data-results="pareto-main" data-initial="lossy2" style="gap:14px">
+    <div class="cols c4" data-results="summary-kpis"></div>
+    <div class="hstack" style="gap:16px">
+      <div class="tabs" role="group" aria-label="Network impairment view">
+        <button class="tab sm" type="button" data-pview="lossy2" aria-pressed="true">2% Loss Wi-Fi (60 ms)</button>
+        <button class="tab sm" type="button" data-pview="roam5" aria-pressed="false">5% Cellular Handoff</button>
+        <button class="tab sm" type="button" data-pview="fiber0" aria-pressed="false">0% Clean Fiber (2 ms)</button>
+      </div>
+      <span class="pv-ratio"></span>
+      <span class="sp"></span>
+      <span class="fn" data-results="pareto-workload"></span>
+    </div>
+    <div class="pv-wrap">
+      <div class="pv-left">
+        <div class="hstack" style="gap:6px 16px"><div class="vlegend"><span class="key"><span class="sw1"></span>Stack Point</span><span class="key"><span class="swb"></span>Peak Goodput/Core</span><span class="key"><span class="swl"></span>Stack Frontier</span><span class="key"><span class="swr"></span>Global Frontier</span><span class="key"><span class="swc"></span>Peer Stacks</span></div><span class="fn">Log-Log axes - Up and right dominates</span></div>
+        <div class="pv-plot" aria-label="Effective multiplexed goodput versus Gbps per CPU core scatter plots"></div>
+      </div>
+      <div class="pv-side">
+        <div class="pv-table"></div>
+        <div class="c warn compact"><p class="c-k">Measurement Scope &amp; Caveats</p><div class="pv-lim" data-results="pareto-limits"></div></div>
+      </div>
+    </div>
+  </div>
+  <footer class="s-foot"><span class="s-src">Source: data/experiment-results.js - 32-stream multiplexed transfer with BBR pacing</span><span class="s-pg">07 / 8</span></footer>
+  <aside class="notes">
+    <div class="script">
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="pview:lossy2">Click: 2% Loss Wi-Fi</button>
+        <p>Every point on these three views comes straight from our declarative results file. Check the four KPIs first: 42% lower P99 TTFB on lossy Wi-Fi, zero dropped streams across NAT rebinds, and 2.1x CPU gain from UDP GSO batching. Under 2% Wi-Fi loss, <strong>QUIC v1 with GSO leads effective goodput</strong> because unharmed streams keep draining.</p>
+      </div>
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="pview:roam5">Click: 5% Cellular Handoff</button>
+        <button type="button" class="act-cue" data-act="pview:fiber0">Click: 0% Clean Fiber</button>
+        <p>Click 5% Cellular Handoff to watch Connection ID migration widen the gap to 2.9x, then switch to 0% Clean Fiber for an honest reality check: on lossless intra-datacenter fiber, <strong>kernel TCP TSO still edges out user-space QUIC on Gbps per core</strong>. Both regimes belong in an engineering review.</p>
+      </div>
+    </div>
+    <div class="qa">
+      <p><strong>Defense Memo (Pareto)</strong> -- "Why does QUIC without UDP GSO drop so far down on the Y-axis?" -> Issuing one sendmsg() system call per 1,200-byte UDP packet spends over half of CPU time inside kernel-user context switches; 64-packet UDP_SEGMENT restores parity.</p>
+    </div>
+  </aside>
+</section>
+
+<!-- ============================== 08 - VISUAL FAQ ============================== -->
+<section class="slide s" data-title="QUIC &amp; HTTP/3 RFC FAQ">
+  <header class="s-head">
+    <div class="s-kicker"><span class="chip">Ch 3 - Conclusion</span><span>Select Q1-Q4 for visual protocol breakdowns</span></div>
+    <h2 class="s-title">Four Deep-Dive Questions -- Packet Numbers, QPACK, UDP CPU &amp; 0-RTT</h2>
+  </header>
+  <div class="s-body">
+    <div class="faq-grid" data-widget="select" data-initial="q1">
+      <div class="faq-list" role="tablist" aria-label="QUIC Protocol FAQ">
+        <button type="button" class="faq-q" role="tab" data-key="q1"><span class="qn">Q1</span><span>Why separate monotonic packet numbers from stream byte offsets?</span></button>
+        <button type="button" class="faq-q" role="tab" data-key="q2"><span class="qn">Q2</span><span>Why did HTTP/3 replace HTTP/2 HPACK with QPACK header compression?</span></button>
+        <button type="button" class="faq-q" role="tab" data-key="q3"><span class="qn">Q3</span><span>How do production servers tame user-space UDP CPU overhead?</span></button>
+        <button type="button" class="faq-q" role="tab" data-key="q4"><span class="qn">Q4</span><span>How are 0-RTT replay attacks prevented on state-changing APIs?</span></button>
+      </div>
+      <div class="faq-stage">
+        <div class="faq-panel" data-panel="q1">
+          <figure class="fig"><svg class="dg" viewBox="0 0 1160 360" role="img" aria-labelledby="q08q1-t q08q1-d">
+<title id="q08q1-t">Q1 Monotonic Packet Numbers vs. TCP Retransmission Ambiguity</title>
+<desc id="q08q1-d">Separating wire packet numbers from stream byte offsets eliminates Karn's retransmission RTT ambiguity.</desc>
+<g><rect class="bx" x="20" y="36" width="520" height="280" rx="8"/><text class="t-k" x="44" y="76">TCP SEQUENCE REUSE</text><text class="t-h" x="44" y="116">Same Seq # on Retransmit</text><text class="t-b" x="44" y="162">ACK cannot distinguish original vs retry</text><text class="t-s" x="44" y="198">Karn's algorithm discards RTT samples during loss</text><g><rect class="pill-warn" x="44" y="248" width="196" height="30" rx="15"/><text class="t-s" x="142" y="268" text-anchor="middle">3 SACK Blocks Max</text></g></g>
+<line class="ln-acc" x1="552" y1="176" x2="608" y2="176" marker-end="url(#dg-ah-acc)"/>
+<g><rect class="bx-acc" x="620" y="36" width="520" height="280" rx="8"/><text class="t-k" x="644" y="76">QUIC PACKET # != OFFSET</text><text class="t-h" x="644" y="116">Strictly Increasing Packet #</text><text class="t-b" x="644" y="162">Every retry gets a brand-new packet number</text><text class="t-s" x="644" y="198">Exact RTT + ack_delay + up to 256 ACK ranges</text><g><rect class="pill-good" x="644" y="248" width="196" height="30" rx="15"/><text class="t-s" x="742" y="268" text-anchor="middle">Zero RTT Ambiguity</text></g></g>
+</svg></figure>
+          <div class="strip">
+            <div class="c compact"><p class="c-k">TCP Limitation</p><p class="big-p">Reused sequence numbers create retransmit RTT ambiguity</p></div>
+            <div class="c primary compact"><p class="c-k">QUIC Fix</p><p class="big-p"><strong>Fresh packet number per retry + 256 ACK ranges</strong></p></div>
+          </div>
+        </div>
+        <div class="faq-panel" data-panel="q2" hidden>
+          <figure class="fig"><svg class="dg" viewBox="0 0 1160 360" role="img" aria-labelledby="q08q2-t q08q2-d">
+<title id="q08q2-t">Q2 QPACK vs. HPACK Header Compression</title>
+<desc id="q08q2-d">QPACK decouples dynamic header table updates onto an encoder stream with explicit Required Insert Count gating.</desc>
+<g><rect class="bx" x="20" y="56" width="340" height="240" rx="8"/><text class="t-k" x="44" y="96">HTTP/2 HPACK</text><text class="t-h" x="44" y="136">Implicit Order</text><text class="t-num" x="44" y="186">1 Shared Queue</text><text class="t-s" x="44" y="224">Assumes strict TCP arrival order</text></g>
+<line class="ln" x1="370" y1="176" x2="418" y2="176" marker-end="url(#dg-ah)"/>
+<g><rect class="bx-hot" x="428" y="56" width="340" height="240" rx="8"/><text class="t-k t-warn" x="452" y="96">QPACK ENCODER STREAM</text><text class="t-h" x="452" y="136">Unidirectional Sync</text><text class="t-num" x="452" y="186">Insert Count</text><text class="t-s" x="452" y="224">Tracks acknowledged table entries</text></g>
+<line class="ln-acc" x1="778" y1="176" x2="826" y2="176" marker-end="url(#dg-ah-acc)"/>
+<g><rect class="bx-acc" x="836" y="56" width="304" height="240" rx="8"/><text class="t-k" x="860" y="96">NON-BLOCKING MODE</text><text class="t-h" x="860" y="136">Zero Header HoL</text><text class="t-num" x="860" y="186">99-Entry Static</text><text class="t-s" x="860" y="224">Unacked refs fall back to literals</text></g>
+</svg></figure>
+          <div class="strip">
+            <div class="c compact"><p class="c-k">HPACK Trap</p><p class="big-p">Out-of-order QUIC streams corrupt implicit table state</p></div>
+            <div class="c primary compact"><p class="c-k">QPACK Design</p><p class="big-p"><strong>Explicit Required Insert Count + non-blocking literals</strong></p></div>
+          </div>
+        </div>
+        <div class="faq-panel" data-panel="q3" hidden>
+          <figure class="fig"><svg class="dg" viewBox="0 0 1160 360" role="img" aria-labelledby="q08q3-t q08q3-d">
+<title id="q08q3-t">Q3 Closing the User-Space UDP CPU Gap</title>
+<desc id="q08q3-d">Combining UDP_SEGMENT (GSO), UDP_GRO, AES-GCM-NI batching, and eBPF socket steering reaches within 15% of kernel TCP CPU.</desc>
+<g><rect class="bx" x="20" y="72" width="336" height="216" rx="8"/><text class="t-k" x="44" y="112">01 NAIVE sendmsg()</text><text class="t-h" x="44" y="152">1 Syscall / Packet</text><text class="t-s" x="44" y="192">2.5x higher CPU than kernel TCP TSO</text></g>
+<line class="ln" x1="366" y1="180" x2="414" y2="180" marker-end="url(#dg-ah)"/>
+<g><rect class="bx-acc" x="424" y="72" width="336" height="216" rx="8"/><text class="t-k" x="448" y="112">02 UDP GSO / GRO</text><text class="t-h" x="448" y="152">64-Packet Superbuffer</text><text class="t-s" x="448" y="192">Amortizes kernel traversal &amp; AEAD</text></g>
+<line class="ln-acc" x1="770" y1="180" x2="818" y2="180" marker-end="url(#dg-ah-acc)"/>
+<g><rect class="bx" x="828" y="72" width="312" height="216" rx="8"/><text class="t-k" x="852" y="112">03 eBPF REUSEPORT</text><text class="t-h" x="852" y="152">CID Core Affinity</text><text class="t-s" x="852" y="192">Maintains L2 cache warmth post-roam</text></g>
+</svg></figure>
+          <div class="strip">
+            <div class="c compact"><p class="c-k">Syscall Batching</p><p class="big-p">Linux <code>UDP_SEGMENT</code> / <code>UDP_GRO</code> batches 64 packets</p></div>
+            <div class="c primary compact"><p class="c-k">Cache Affinity</p><p class="big-p"><strong>eBPF CID steering pins roamed flows to warm L2 cores</strong></p></div>
+          </div>
+        </div>
+        <div class="faq-panel" data-panel="q4" hidden>
+          <figure class="fig"><svg class="dg" viewBox="0 0 1160 360" role="img" aria-labelledby="q08q4-t q08q4-d">
+<title id="q08q4-t">Q4 0-RTT Replay Safety Contract</title>
+<desc id="q08q4-d">Restricting 0-RTT early data to safe idempotent methods plus single-use strike registers and HTTP 425 Too Early fallback.</desc>
+<g><rect class="bx-acc" x="20" y="56" width="520" height="248" rx="8"/><text class="t-k" x="44" y="96">ALLOWED ON 0-RTT FLIGHT</text><text class="t-h" x="44" y="136">Idempotent GET + Strike Register</text><text class="t-b" x="44" y="180">Single-use ticket cache + bounded ticket age</text><g><rect class="pill-good" x="44" y="232" width="184" height="30" rx="15"/><text class="t-s" x="136" y="252" text-anchor="middle">RFC 8470 Compliant</text></g></g>
+<line class="ln-dash" x1="552" y1="180" x2="608" y2="180" marker-end="url(#dg-ah-dash)"/>
+<g><rect class="bx-dash" x="620" y="56" width="520" height="248" rx="8"/><text class="t-k" x="644" y="96">STATE-MUTATING POST / DELETE</text><text class="t-h" x="644" y="136">Held Until 1-RTT or HTTP 425 Retry</text><text class="t-b" x="644" y="180">Prevents middlebox packet replay side-effects</text><g><rect class="pill-bg" x="644" y="232" width="184" height="30" rx="15"/><text class="t-s" x="736" y="252" text-anchor="middle">Fail-Safe Reject</text></g></g>
+</svg></figure>
+          <div class="strip">
+            <div class="c compact"><p class="c-k">Safe Early Data</p><p class="big-p">Idempotent GETs + single-use ticket strike registers</p></div>
+            <div class="c warn compact"><p class="c-k">Mutation Guard</p><p class="big-p"><strong>Non-idempotent POST rejects with HTTP 425 Too Early</strong></p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer class="s-foot"><span class="s-src">Source: IETF RFC 8470 (Early Data), RFC 9000, RFC 9002, RFC 9204</span><span class="s-pg">08 / 8</span></footer>
+  <aside class="notes">
+    <div class="script">
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="select:q1">Click: Q1 Packet Numbers</button>
+        <button type="button" class="act-cue" data-act="select:q2">Click: Q2 QPACK Headers</button>
+        <p>Let us close with four crisp RFC takeaways. First, monotonic packet numbers kill Karn's forty-year-old retransmission ambiguity so congestion controllers sample exact RTTs right through heavy loss. Second, QPACK prevents header compression from reintroducing <strong>head-of-line blocking across out-of-order HTTP/3 streams</strong>.</p>
+      </div>
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="select:q3">Click: Q3 UDP GSO &amp; eBPF</button>
+        <button type="button" class="act-cue" data-act="select:q4">Click: Q4 0-RTT Replay</button>
+        <p>Third, never deploy a production QUIC terminator without enabling Linux UDP_SEGMENT, UDP_GRO, and eBPF Connection ID socket steering. Fourth, restrict 0-RTT early data strictly to idempotent reads and return <strong>HTTP 425 Too Early</strong> whenever an uncertain mutation arrives on flight one. Happy to take questions.</p>
+      </div>
+    </div>
+    <div class="qa">
+      <p><strong>Defense Memo (FAQ)</strong> -- "Can NIC hardware offload QUIC encryption the same way TLS-offload NICs handle kTLS?" -> Yes; modern SmartNICs/DPUs implement QUIC crypto-offload queues keyed by Connection ID, bringing 100GbE host CPU usage down to TCP kTLS parity.</p>
+    </div>
+  </aside>
+</section>
+</div>
+<script src="data/experiment-results.js"></script>
+<script src="data/matrix-data.js"></script>
+<script src="assets/results-renderer.js"></script>
+<script src="assets/widgets.js"></script>
+<script src="assets/runtime.js"></script>
+</body>
+</html>

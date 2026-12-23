@@ -1,0 +1,7 @@
+<svg class="dg" viewBox="0 0 1160 360" role="img" aria-labelledby="w08q4-t w08q4-d">
+<title id="w08q4-t">Q4 Spectre &amp; Multi-Tenant Defense-in-Depth</title>
+<desc id="w08q4-d">Combining Cranelift Spectre index-masking, lacks-high-precision timers, and process/MicroVM tenant pools for untrusted hostile code.</desc>
+<g><rect class="bx-acc" x="20" y="56" width="520" height="248" rx="8"/><text class="t-k" x="44" y="96">IN-PROCESS HARDENING (WASMTIME)</text><text class="t-h" x="44" y="136">Spectre Index Mask + VeriISLE</text><text class="t-b" x="44" y="180">Branchless CSel bounds masking on table/heap + coarse clocks</text><g><rect class="pill-good" x="44" y="232" width="184" height="30" rx="15"/><text class="t-s" x="136" y="252" text-anchor="middle">Default Enabled</text></g></g>
+<line class="ln-dash" x1="552" y1="180" x2="608" y2="180" marker-end="url(#dg-ah-dash)"/>
+<g><rect class="bx-dash" x="620" y="56" width="520" height="248" rx="8"/><text class="t-k" x="644" y="96">HOSTILE MULTI-TENANT TIER</text><text class="t-h" x="644" y="136">Per-Tenant Process or KVM Pool</text><text class="t-b" x="644" y="180">Pairs Wasm microsecond reset with OS/hardware address wall</text><g><rect class="pill-bg" x="644" y="232" width="184" height="30" rx="15"/><text class="t-s" x="736" y="252" text-anchor="middle">Defense-in-Depth</text></g></g>
+</svg>

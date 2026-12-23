@@ -1,0 +1,9 @@
+<svg class="dg" viewBox="0 0 1160 360" role="img" aria-labelledby="q08q2-t q08q2-d">
+<title id="q08q2-t">Q2 QPACK vs. HPACK Header Compression</title>
+<desc id="q08q2-d">QPACK decouples dynamic header table updates onto an encoder stream with explicit Required Insert Count gating.</desc>
+<g><rect class="bx" x="20" y="56" width="340" height="240" rx="8"/><text class="t-k" x="44" y="96">HTTP/2 HPACK</text><text class="t-h" x="44" y="136">Implicit Order</text><text class="t-num" x="44" y="186">1 Shared Queue</text><text class="t-s" x="44" y="224">Assumes strict TCP arrival order</text></g>
+<line class="ln" x1="370" y1="176" x2="418" y2="176" marker-end="url(#dg-ah)"/>
+<g><rect class="bx-hot" x="428" y="56" width="340" height="240" rx="8"/><text class="t-k t-warn" x="452" y="96">QPACK ENCODER STREAM</text><text class="t-h" x="452" y="136">Unidirectional Sync</text><text class="t-num" x="452" y="186">Insert Count</text><text class="t-s" x="452" y="224">Tracks acknowledged table entries</text></g>
+<line class="ln-acc" x1="778" y1="176" x2="826" y2="176" marker-end="url(#dg-ah-acc)"/>
+<g><rect class="bx-acc" x="836" y="56" width="304" height="240" rx="8"/><text class="t-k" x="860" y="96">NON-BLOCKING MODE</text><text class="t-h" x="860" y="136">Zero Header HoL</text><text class="t-num" x="860" y="186">99-Entry Static</text><text class="t-s" x="860" y="224">Unacked refs fall back to literals</text></g>
+</svg>

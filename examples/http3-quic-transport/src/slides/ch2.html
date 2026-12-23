@@ -1,0 +1,182 @@
+<!-- ============================== 04 - ARCHITECTURE MAP ============================== -->
+<section class="slide s" data-title="QUIC Endpoint Architecture Map">
+  <header class="s-head">
+    <div class="s-kicker"><span class="chip">Ch 2 - Protocol Core</span><span>Click any SVG block to inspect RFC wire contracts</span></div>
+    <h2 class="s-title">User-Space QUIC Endpoint -- eBPF CID Steering to RFC 9002 Recovery</h2>
+  </header>
+  <div class="s-body">
+    <div class="am-wrap" data-widget="select" data-initial="demux">
+      <figure class="fig"><!--#svg s04-archmap--></figure>
+      <div class="vstack" style="min-height:0">
+        <div class="c acc" data-panel="demux"><h3 class="c-h">UDP GSO/GRO &amp; eBPF Demux</h3>
+          <div class="kv-row"><span class="fn">Input</span><span>UDP port 443 datagram burst</span></div>
+          <div class="kv-row"><span class="fn">Role</span><span>SO_REUSEPORT eBPF routes DCID to core</span></div>
+          <div class="kv-row"><span class="fn">Output</span><span>64 KB coalesced GSO/GRO batch</span></div>
+          <div class="kv-row"><span class="fn">Boundary</span><span>Preserves CPU affinity across IP roam</span></div>
+          <div class="hstack" style="margin-top:10px"><span class="bd impl">Linux 5.x+</span></div></div>
+        <div class="c acc" data-panel="tls13" hidden><h3 class="c-h">quic-tls13-aead (RFC 9001)</h3>
+          <div class="kv-row"><span class="fn">Input</span><span>CRYPTO frames + Initial/1-RTT secrets</span></div>
+          <div class="kv-row"><span class="fn">Role</span><span>Per-packet AEAD + header mask XOR</span></div>
+          <div class="kv-row"><span class="fn">Output</span><span>Authenticated frames + 0-RTT tickets</span></div>
+          <div class="kv-row"><span class="fn">Boundary</span><span>Drops unauthenticated middlebox injects</span></div>
+          <div class="hstack" style="margin-top:10px"><span class="bd impl">RFC 9001</span></div></div>
+        <div class="c acc" data-panel="streams" hidden><h3 class="c-h">stream-multiplexer (RFC 9000)</h3>
+          <div class="kv-row"><span class="fn">Input</span><span>STREAM(id, offset, len, fin) frames</span></div>
+          <div class="kv-row"><span class="fn">Role</span><span>Independent reorder queues &amp; credit</span></div>
+          <div class="kv-row"><span class="fn">Output</span><span>In-order byte slices to HTTP/3 reader</span></div>
+          <div class="kv-row"><span class="fn">Boundary</span><span>Dual stream + connection flow limits</span></div>
+          <div class="hstack" style="margin-top:10px"><span class="bd impl">RFC 9000</span></div></div>
+        <div class="c acc" data-panel="qpack" hidden><h3 class="c-h">h3-qpack-codec (RFC 9204)</h3>
+          <div class="kv-row"><span class="fn">Input</span><span>HTTP/3 HEADERS + encoder stream</span></div>
+          <div class="kv-row"><span class="fn">Role</span><span>99-entry static + gated dynamic table</span></div>
+          <div class="kv-row"><span class="fn">Output</span><span>Decoded HTTP fields without HoL stall</span></div>
+          <div class="kv-row"><span class="fn">Boundary</span><span>Bounds blocked streams via SETTINGS</span></div>
+          <div class="hstack" style="margin-top:10px"><span class="bd impl">RFC 9204</span></div></div>
+        <div class="c muted" data-panel="mpquic" hidden><h3 class="c-h">mp-quic-sched (IETF Draft)</h3>
+          <div class="kv-row"><span class="fn">Input</span><span>Per-path Packet Number spaces</span></div>
+          <div class="kv-row"><span class="fn">Role</span><span>Concurrent Wi-Fi + 5G bandwidth bond</span></div>
+          <div class="kv-row"><span class="fn">Output</span><span>Path-aware ACK &amp; scheduler split</span></div>
+          <div class="kv-row"><span class="fn">Boundary</span><span>Draft specification -- disabled in v1</span></div>
+          <div class="hstack" style="margin-top:10px"><span class="bd design">IETF Draft</span></div></div>
+        <div class="c acc" data-panel="recovery" hidden><h3 class="c-h">monotonic-loss &amp; bbr-pacer</h3>
+          <div class="kv-row"><span class="fn">Input</span><span>ACK(largest, delay, 256 ranges)</span></div>
+          <div class="kv-row"><span class="fn">Role</span><span>Packet/time threshold loss + BBR pacing</span></div>
+          <div class="kv-row"><span class="fn">Output</span><span>Retransmitted frames in new Packet #</span></div>
+          <div class="kv-row"><span class="fn">Boundary</span><span>3-packet or 9/8 RTT loss declaration</span></div>
+          <div class="hstack" style="margin-top:10px"><span class="bd impl">RFC 9002</span></div></div>
+      </div>
+    </div>
+  </div>
+  <footer class="s-foot"><span class="s-src">Source: IETF RFC 9000, 9001, 9002, 9114, 9204 &amp; Linux UDP_SEGMENT</span><span class="s-pg">{{PG}}</span></footer>
+  <aside class="notes">
+    <div class="script">
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="select:demux">Click: eBPF Demux</button>
+        <button type="button" class="act-cue" data-act="select:tls13">Click: quic-tls13-aead</button>
+        <button type="button" class="act-cue" data-act="select:streams">Click: stream-multiplexer</button>
+        <p>Click each block to trace a packet from NIC to HTTP/3. At ingress, an <strong>eBPF SO_REUSEPORT filter inspects the Destination Connection ID</strong> so roaming clients always land on the exact same worker thread, where TLS 1.3 removes header protection and feeds independent stream queues. Every packet header stays authenticated end to end.</p>
+      </div>
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="select:qpack">Click: h3-qpack-codec</button>
+        <button type="button" class="act-cue" data-act="select:mpquic">Click: mp-quic-sched</button>
+        <button type="button" class="act-cue" data-act="select:recovery">Click: monotonic-loss</button>
+        <p>Above stream multiplexing, <strong>h3-qpack-codec</strong> decodes headers out of order while active multipath striping stays gated in the dashed draft module. At the bottom, <strong>monotonic-loss-detector</strong> combines 256 ACK ranges with host-subtracted ack_delay to feed clean RTT signals into BBR pacing.</p>
+      </div>
+    </div>
+    <div class="qa">
+      <p><strong>Defense Memo (Architecture Map)</strong> -- "Why encrypt even the packet number header with a separate mask?" -> If packet numbers or ACK frames travelled in cleartext, Carrier-Grade NATs and TCP-spoofing middleboxes would quickly ossify around them and break future QUIC versions.</p>
+    </div>
+  </aside>
+</section>
+
+<!-- ============================== 05 - COUNTERFACTUAL TOGGLES ============================== -->
+<section class="slide s" data-title="Counterfactual Protocol Ablation">
+  <header class="s-head">
+    <div class="s-kicker"><span class="chip">Ch 2 - Protocol Core</span><span>Toggle 1 QUIC pillar OFF to measure user-visible regression</span></div>
+    <h2 class="s-title">Counterfactual Ablation -- Isolating Streams, Fused TLS &amp; CID Roaming</h2>
+  </header>
+  <div class="s-body">
+    <div class="cols" style="grid-template-columns:420px minmax(0,1fr);flex:1 1 auto" data-widget="cf">
+      <div class="vstack" role="group" aria-label="QUIC feature switches">
+        <button class="sw" type="button" role="switch" data-cf="streams"><span class="knob" aria-hidden="true"></span><span class="swl"><span class="swn">per-stream-queues</span><span class="sws">Independent stream reorder buffers</span></span><span class="swst">ON</span></button>
+        <button class="sw" type="button" role="switch" data-cf="handshake"><span class="knob" aria-hidden="true"></span><span class="swl"><span class="swn">fused-1rtt-tls13</span><span class="sws">Combined transport + crypto setup</span></span><span class="swst">ON</span></button>
+        <button class="sw" type="button" role="switch" data-cf="cid"><span class="knob" aria-hidden="true"></span><span class="swl"><span class="swn">cid-nat-migration</span><span class="sws">IP-independent session routing</span></span><span class="swst">ON</span></button>
+        <p class="fn">Disable 1 switch at a time; click again to restore full QUIC v1</p>
+      </div>
+      <div class="vstack" style="min-height:0">
+        <div class="vstack" data-variant="all">
+          <figure class="fig"><!--#svg s05-cf-all--></figure>
+          <div class="cols r-5-7">
+            <div class="c compact"><p class="c-k">Broken Guarantee</p><p>None -- loss isolation, 1-RTT/0-RTT setup, and mobility active</p></div>
+            <div class="c primary compact"><p class="c-k">Mobile QoE Profile</p><p><strong>-42% P99 TTFB @ 2% loss &amp; 0% stream drops across Wi-Fi-&gt;5G</strong></p></div>
+          </div>
+        </div>
+        <div class="vstack" data-variant="streams" hidden>
+          <figure class="fig"><!--#svg s05-cf-streams--></figure>
+          <div class="cols r-5-7">
+            <div class="c compact warn"><p class="c-k">Broken Guarantee</p><p>Stream independence -- reverts to single FIFO TCP byte queue</p></div>
+            <div class="c compact warn"><p class="c-k">Measured Regression</p><p>1 dropped packet stalls all 32 assets; P99 load jumps 2.4x</p></div>
+          </div>
+        </div>
+        <div class="vstack" data-variant="handshake" hidden>
+          <figure class="fig"><!--#svg s05-cf-handshake--></figure>
+          <div class="cols r-5-7">
+            <div class="c compact warn"><p class="c-k">Broken Guarantee</p><p>First-flight crypto -- serializes transport SYN before TLS 1.3</p></div>
+            <div class="c compact warn"><p class="c-k">Measured Regression</p><p>+1 to +2 RTTs (+120 ms on 60 ms mobile link) on every cold API call</p></div>
+          </div>
+        </div>
+        <div class="vstack" data-variant="cid" hidden>
+          <figure class="fig"><!--#svg s05-cf-cid--></figure>
+          <div class="cols r-5-7">
+            <div class="c compact warn"><p class="c-k">Broken Guarantee</p><p>4-tuple independence -- client IP change invalidates socket</p></div>
+            <div class="c compact warn"><p class="c-k">Measured Regression</p><p>100% session teardown + cold handshake during elevator Wi-Fi exit</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer class="s-foot"><span class="s-src">Source: Controlled netem 60 ms RTT / 2% loss &amp; Dual-NIC NAT rebinding testbed</span><span class="s-pg">{{PG}}</span></footer>
+  <aside class="notes">
+    <div class="script">
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="cf:streams">Click: per-stream-queues OFF</button>
+        <button type="button" class="act-cue" data-act="cf:handshake">Click: fused-1rtt-tls13 OFF</button>
+        <p>People often ask which half of QUIC actually drives the speedup: 1-RTT handshakes or stream isolation? Toggle <strong>per-stream-queues OFF</strong> first: even with fast setup, losing a single packet freezes all 32 multiplexed web assets and multiplies P99 load latency 2.4x. Toggle <strong>fused-1rtt-tls13 OFF</strong> next: short API calls pay an extra 120 milliseconds before sending a single HTTP byte.</p>
+      </div>
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="cf:cid">Click: cid-nat-migration OFF</button>
+        <button type="button" class="act-cue" data-act="cf:all">Click: Restore All ON</button>
+        <p>Finally, flip <strong>cid-nat-migration OFF</strong>. The moment a user walks out of office Wi-Fi onto 5G, the changed source IP tears down active uploads and resets congestion windows to zero. Restoring all three switches shows why mobile apps gain across every percentile.</p>
+      </div>
+    </div>
+    <div class="qa">
+      <p><strong>Defense Memo (Ablation)</strong> -- "Doesn't connection migration let an attacker hijack a victim's IP address?" -> No. RFC 9000 Section 9 requires the server to send an unpredictable 8-byte PATH_CHALLENGE to the new IP and caps data to 3x bytes received until PATH_RESPONSE proves address ownership.</p>
+    </div>
+  </aside>
+</section>
+
+<!-- ============================== 06 - SEQUENCE STEPPER ============================== -->
+<section class="slide s" data-title="Handshake &amp; Recovery Stepper">
+  <header class="s-head">
+    <div class="s-kicker"><span class="chip">Ch 2 - Protocol Core</span><span>Step through stages 1-4 of a live QUIC connection</span></div>
+    <h2 class="s-title">QUIC Wire Lifecycle -- 1200 B Initial Guard to Seamless IP Migration</h2>
+  </header>
+  <div class="s-body">
+    <div class="stp wide" data-widget="stepper">
+      <div class="stp-flow">
+        <div class="stp-rail">
+          <button class="stp-dot" type="button" data-step="1"><span class="sn">1</span>1200 B Initial</button>
+          <button class="stp-dot" type="button" data-step="2"><span class="sn">2</span>1-RTT Streams</button>
+          <button class="stp-dot" type="button" data-step="3"><span class="sn">3</span>New-Pkt Retry</button>
+          <button class="stp-dot" type="button" data-step="4"><span class="sn">4</span>Path Migrate</button>
+        </div>
+        <figure class="fig"><!--#svg s06-flow-seq--></figure>
+      </div>
+      <div class="stp-panel c">
+        <div class="stp-card" data-step="1"><h4>1 - Padded Initial + ClientHello</h4><div class="eq">datagram_len &gt;= 1200 B</div><ul class="ul"><li>Blocks UDP amplification reflection attacks</li><li>Validates minimal path MTU on flight 1</li></ul></div>
+        <div class="stp-card" data-step="2" hidden><h4>2 - 1-RTT Keys &amp; Stream Credits</h4><div class="eq">initial_max_stream_data_bidi</div><ul class="ul"><li>Flow credits arrive inside TLS params</li><li>Client streams HTTP/3 GET immediately</li></ul></div>
+        <div class="stp-card" data-step="3" hidden><h4>3 - Fresh Packet # Retransmission</h4><div class="eq">retry(STREAM 4) -&gt; Pkt #57</div><ul class="ul"><li>Packet #42 is never reused on the wire</li><li>RTT = now - sent(57) - peer_ack_delay</li></ul></div>
+        <div class="stp-card" data-step="4" hidden><h4>4 - Unlinkable CID Rotation</h4><div class="eq">NEW_CONNECTION_ID + CHALLENGE</div><ul class="ul"><li>Switches to pre-issued fresh DCID on roam</li><li>Prevents passive ISP cross-network tracking</li></ul></div>
+        <div class="stp-nav"><button class="btn" type="button" data-nav="prev">Prev</button><button class="btn" type="button" data-nav="next">Next</button><span class="cnt">1 / 4</span></div>
+      </div>
+    </div>
+  </div>
+  <footer class="s-foot"><span class="s-src">Source: IETF RFC 9000 Sec 8, 9, 17 &amp; RFC 9002 Loss Detection Algorithm</span><span class="s-pg">{{PG}}</span></footer>
+  <aside class="notes">
+    <div class="script">
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="step:1">Click: Step 1 1200 B Initial</button>
+        <button type="button" class="act-cue" data-act="step:2">Click: Step 2 1-RTT Streams</button>
+        <p>Trace the four wire invariants of a QUIC session. Step 1 mandates padding the very first UDP Initial packet to at least 1,200 bytes so spoofed source IPs cannot use QUIC servers as DDoS amplifiers. At Step 2, flow-control budgets ride directly inside encrypted transport parameters so <strong>stream 0, 4, and 8 launch in a single round-trip</strong>.</p>
+      </div>
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="step:3">Click: Step 3 New-Pkt Retry</button>
+        <button type="button" class="act-cue" data-act="step:4">Click: Step 4 Path Migrate</button>
+        <p>Step 3 shows RFC 9002's cleanest trick: when packet 42 drops, its STREAM frame is repackaged inside brand-new packet 57, giving the sender an unambiguous RTT measurement. Finally, Step 4 rotates to a <strong>fresh pre-shared Connection ID during path migration</strong> so passive observers cannot link your home Wi-Fi IP to your cellular IP.</p>
+      </div>
+    </div>
+    <div class="qa">
+      <p><strong>Defense Memo (Stepper)</strong> -- "Why client-initiated bidirectional stream IDs 0, 4, 8 instead of 1, 2, 3?" -> QUIC encodes two low bits into every stream ID: bit 0 picks client (0) vs server (1) initiator, and bit 1 picks bidirectional (0) vs unidirectional (1).</p>
+    </div>
+  </aside>
+</section>

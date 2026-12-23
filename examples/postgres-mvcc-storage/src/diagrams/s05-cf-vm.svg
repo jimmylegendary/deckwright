@@ -1,0 +1,11 @@
+<svg class="dg" viewBox="0 0 1240 280" role="img" aria-labelledby="pg05v-t pg05v-d">
+<title id="pg05v-t">Visibility Map Disabled</title>
+<desc id="pg05v-d">Disabling the Visibility Map forces every index scan to fetch heap pages and forces vacuum to scan 100% of blocks.</desc>
+<line class="ln" x1="276" y1="140" x2="332" y2="140" marker-end="url(#dg-ah)"/>
+<line class="ln-hot" x1="588" y1="140" x2="644" y2="140" marker-end="url(#dg-ah-hot)"/>
+<line class="ln" x1="900" y1="140" x2="956" y2="140" marker-end="url(#dg-ah)"/>
+<g><rect class="bx" x="16" y="56" width="256" height="168" rx="8"/><text class="t-k" x="36" y="92">01 HOT UPDATE</text><text class="t-h" x="36" y="130">In-Page Chain</text><text class="t-s" x="36" y="164">Local pruning still works</text></g>
+<g><rect class="bx-hot" x="336" y="56" width="248" height="168" rx="8"/><text class="t-k t-warn" x="356" y="92">02 VISIBILITY MAP - OFF</text><text class="t-h" x="356" y="130">Forced Heap Read</text><text class="t-s" x="356" y="164">Every index hit reads heap</text><g><rect class="pill-bad" x="356" y="182" width="128" height="26" rx="13"/><text class="t-s" x="420" y="200" text-anchor="middle">5.8x Read IOPS</text></g></g>
+<g><rect class="bx" x="648" y="56" width="248" height="168" rx="8"/><text class="t-k" x="668" y="92">03 FULL-PAGE WAL</text><text class="t-h" x="668" y="130">Torn-Page Guard</text><text class="t-s" x="668" y="164">Unchanged durability</text></g>
+<g><rect class="bx-dash" x="960" y="56" width="264" height="168" rx="8"/><text class="t-k" x="980" y="92">04 OUTCOME</text><text class="t-h" x="980" y="130">Full-Table Vacuum</text><text class="t-s" x="980" y="164">Vacuum re-reads frozen cold data</text></g>
+</svg>

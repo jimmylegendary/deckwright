@@ -1,0 +1,86 @@
+<!-- ============================== 02 - EVALUATION AXES ============================== -->
+<section class="slide s" data-title="MVCC Storage Design Space">
+  <header class="s-head">
+    <div class="s-kicker"><span class="chip">Ch 1 - Framing</span><span>Relational Storage Trade-Off Triangle</span></div>
+    <h2 class="s-title">3 Axes x 3 Lenses -- Concurrency, Write Amplification &amp; Crash Recovery</h2>
+  </header>
+  <div class="s-body">
+    <figure class="fig"><!--#svg s02-axes-framework--></figure>
+    <div class="strip">
+      <div class="c primary compact"><p class="c-k">Rule 1 - Reader Freedom</p><p class="big-p"><strong>Readers never block writers</strong>; writers never block readers</p></div>
+      <div class="c primary compact"><p class="c-k">Rule 2 - Index Coupling</p><p class="big-p"><strong>Heap pointers decouple PK changes</strong>; HOT skips index churn</p></div>
+      <div class="c primary compact"><p class="c-k">Rule 3 - Abort Asymmetry</p><p class="big-p"><strong>O(1) CLOG abort</strong> trades off against background vacuum</p></div>
+    </div>
+  </div>
+  <footer class="s-foot"><span class="s-src">Source: PostgreSQL 17 src/backend/access/heap &amp; Mohan et al. ARIES (ACM TODS 1992)</span><span class="s-pg">{{PG}}</span></footer>
+  <aside class="notes">
+    <div class="script">
+      <div class="script-step">
+        <span class="stage-cue">Gaze: Left 3x3 storage evaluation grid (Panel A)</span>
+        <p>Every transactional storage engine makes an irrevocable bet on where old row versions live. On the left grid, we score Snapshot isolation, Secondary indexing, and Crash recovery across <strong>three independent lenses</strong>: T1 concurrency, T2 write amplification cost, and T3 operational stability. Lower write amplification earns a higher T2 score.</p>
+      </div>
+      <div class="script-step">
+        <span class="stage-cue">Gaze: Right versioning spectrum 01 to 04 (Panel B)</span>
+        <p>Compare the four architectures on the right. InnoDB overwrites rows in place and pushes old bytes to an undo segment, which keeps heap pages tidy until a massive batch aborts and spends minutes replaying undo records. PostgreSQL appends new tuple versions so <strong>any abort finishes instantaneously in ten microseconds</strong>.</p>
+      </div>
+    </div>
+    <div class="qa">
+      <p><strong>Defense Memo (Framing)</strong> -- "Doesn't InnoDB avoid vacuum entirely?" -> No. InnoDB still runs background purge threads to clean history-list undo segments and delete-marked secondary index entries; runaway long transactions stall InnoDB purge just like PG vacuum.</p>
+    </div>
+  </aside>
+</section>
+
+<!-- ============================== 03 - 3-LENS MATRIX ============================== -->
+<section class="slide s" data-title="3-Lens Storage Engine Matrix">
+  <header class="s-head">
+    <div class="s-kicker"><span class="chip">Ch 1 - Framing</span><span>Select any engine row to inspect internals &amp; caveats</span></div>
+    <h2 class="s-title">Relational &amp; KV Transactional Storage Engine Matrix</h2>
+  </header>
+  <div class="s-body">
+    <div class="mx-wrap" data-widget="matrix">
+      <div class="mx-left">
+        <div class="mx-bar">
+          <div class="tabs" role="tablist" aria-label="Lens selector">
+            <button class="tab" type="button" role="tab" data-lens="t1">T1 Concurrency &amp; Scan</button>
+            <button class="tab" type="button" role="tab" data-lens="t2">T2 Write Amplification</button>
+            <button class="tab" type="button" role="tab" data-lens="t3">T3 Recovery &amp; Ops</button>
+          </div>
+          <div class="tabs" aria-label="Cohort scope">
+            <button class="tab sm" type="button" data-view="core">Core Engines</button>
+            <button class="tab sm" type="button" data-view="full">Full View</button>
+          </div>
+        </div>
+        <div class="mx-scroll tscroll" aria-live="polite"></div>
+        <div class="hstack" style="justify-content:space-between">
+          <p class="mx-foot fn"></p>
+          <div class="glegend"><span class="gr" data-g="1">Lowest</span><span class="gr" data-g="2">Low</span><span class="gr" data-g="3">Low-Mid</span><span class="gr" data-g="4">Mid</span><span class="gr" data-g="5">Mid-High</span><span class="gr" data-g="6">High</span><span class="gr" data-g="7">Highest</span><span class="gr goal">Target</span><span class="gr na">N/A</span></div>
+        </div>
+      </div>
+      <div class="insp c" aria-live="polite"></div>
+    </div>
+  </div>
+  <footer class="s-foot"><span class="s-src">Source: data/matrix-data.js - PostgreSQL 17, MySQL 8.4 InnoDB, RocksDB 9, SQLite 3.47</span><span class="s-pg">{{PG}}</span></footer>
+  <aside class="notes">
+    <div class="script">
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="lens:t1">Click: T1 Concurrency &amp; Scan</button>
+        <button type="button" class="act-cue" data-act="tool:pg17">Click: PostgreSQL 17 Row</button>
+        <p>Click through the matrix rows to inspect primary source trade-offs on the right. Under T1 Concurrency, <strong>PostgreSQL 17 Heap plus HOT</strong> delivers direct 6-byte TID secondary index lookups without traversing a clustered primary key B-tree, while Visibility Map bits keep analytical index-only scans fast.</p>
+      </div>
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="tool:innodb">Click: InnoDB Row</button>
+        <button type="button" class="act-cue" data-act="lens:t2">Click: T2 Write Amplification</button>
+        <p>Select MySQL InnoDB and switch to T2 Write Amplification. Clustered primary keys excel on PK range scans, yet every secondary index stores the full primary key payload and uses a 16 KiB doublewrite buffer.</p>
+      </div>
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="lens:t3">Click: T3 Recovery &amp; Ops</button>
+        <button type="button" class="act-cue" data-act="view:full">Click: Full View</button>
+        <button type="button" class="act-cue" data-act="view:core">Click: Core Engines</button>
+        <p>Flip to T3 Recovery, open Full View to see SQLite WAL, and return to Core Engines. Notice why <strong>PostgreSQL restarts cleanly with zero undo phase</strong>: uncommitted rows sit harmlessly in the heap and remain invisible via two-bit CLOG lookups.</p>
+      </div>
+    </div>
+    <div class="qa">
+      <p><strong>Defense Memo (Matrix)</strong> -- "When does RocksDB beat both PostgreSQL and InnoDB?" -> On write-dominated append/timeseries ingestion where small random updates would dirty 8-16 KiB B-tree pages; RocksDB trades higher range-query CPU for sequential SST compaction.</p>
+    </div>
+  </aside>
+</section>

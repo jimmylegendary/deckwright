@@ -1,0 +1,58 @@
+{
+  "schema": "deckwright-config/v1",
+  "title": "PostgreSQL MVCC, Heap Tuples & ARIES WAL Recovery",
+  "language": "en",
+  "default_theme": "engineering-whiteprint",
+  "expected_slides": 8,
+  "dense_slides": [
+    1
+  ],
+  "body_char_limit": 620,
+  "dense_body_char_limit": 860,
+  "min_diagrams": 8,
+  "forbidden_patterns": [],
+  "footnote_slides": {},
+  "required_acts": {
+    "3": [
+      "lens:t1",
+      "tool:pg17",
+      "tool:innodb",
+      "lens:t2",
+      "lens:t3",
+      "view:full",
+      "view:core"
+    ],
+    "4": [
+      "select:snapshot",
+      "select:buffers",
+      "select:hot",
+      "select:wal",
+      "select:undotam",
+      "select:vacuum"
+    ],
+    "5": [
+      "cf:hot",
+      "cf:vm",
+      "cf:fpw",
+      "cf:all"
+    ],
+    "6": [
+      "step:1",
+      "step:2",
+      "step:3",
+      "step:4"
+    ],
+    "7": [
+      "pview:tpcb",
+      "pview:hotupd",
+      "pview:idxread"
+    ],
+    "8": [
+      "select:q1",
+      "select:q2",
+      "select:q3",
+      "select:q4"
+    ]
+  },
+  "tech_allow_abstract_nouns": []
+}

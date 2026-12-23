@@ -1,0 +1,27 @@
+<svg class="dg" viewBox="0 0 1744 450" role="img" aria-labelledby="pg02-t pg02-d">
+<title id="pg02-t">Storage Engine Evaluation Matrix and MVCC Trade-off Spectrum</title>
+<desc id="pg02-d">Left defines Read/Write Concurrency, Write Amplification, and Crash Recovery across three evaluation lenses; right compares four MVCC storage designs.</desc>
+<text class="t-k" x="4" y="24">A. 3 AXES x 3 LENSES -- RELATIONAL STORAGE EVALUATION GRID</text>
+<g><rect class="bx-soft" x="200" y="44" width="212" height="72" rx="6"/><text class="t-b" x="216" y="74" style="font-weight:700;fill:var(--text-1)">T1 Concurrency</text><text class="t-s" x="216" y="100">Isolation &amp; scan speed</text></g>
+<g><rect class="bx-soft" x="424" y="44" width="212" height="72" rx="6"/><text class="t-b" x="440" y="74" style="font-weight:700;fill:var(--text-1)">T2 Write Cost</text><text class="t-s" x="440" y="100">Lower amp = higher</text></g>
+<g><rect class="bx-soft" x="648" y="44" width="212" height="72" rx="6"/><text class="t-b" x="664" y="74" style="font-weight:700;fill:var(--text-1)">T3 Operability</text><text class="t-s" x="664" y="100">Rollback &amp; GC stability</text></g>
+<g><rect class="bx-soft" x="4" y="128" width="184" height="88" rx="6"/><text class="t-h" x="20" y="166">Snapshot</text><text class="t-s" x="20" y="196">Reader/writer locks</text></g>
+<g><rect class="bx-soft" x="4" y="228" width="184" height="88" rx="6"/><text class="t-h" x="20" y="266">Indexing</text><text class="t-s" x="20" y="296">Secondary B-trees</text></g>
+<g><rect class="bx-soft" x="4" y="328" width="184" height="88" rx="6"/><text class="t-h" x="20" y="366">Recovery</text><text class="t-s" x="20" y="396">WAL + torn pages</text></g>
+<g><rect class="bx" x="200" y="128" width="212" height="88" rx="6"/><text class="t-b" x="306" y="178" text-anchor="middle">Non-blocking reads</text></g>
+<g><rect class="bx" x="200" y="228" width="212" height="88" rx="6"/><text class="t-b" x="306" y="278" text-anchor="middle">Index-only VM scan</text></g>
+<g><rect class="bx-acc" x="200" y="328" width="212" height="88" rx="6"/><text class="t-b" x="306" y="378" text-anchor="middle">ARIES redo safety</text></g>
+<g><rect class="bx" x="424" y="128" width="212" height="88" rx="6"/><text class="t-b" x="530" y="178" text-anchor="middle">Tuple version bloat</text></g>
+<g><rect class="bx" x="424" y="228" width="212" height="88" rx="6"/><text class="t-b" x="530" y="278" text-anchor="middle">HOT index bypass</text></g>
+<g><rect class="bx" x="424" y="328" width="212" height="88" rx="6"/><text class="t-b" x="530" y="378" text-anchor="middle">FPW checkpoint burst</text></g>
+<g><rect class="bx" x="648" y="128" width="212" height="88" rx="6"/><text class="t-b" x="754" y="178" text-anchor="middle">O(1) CLOG abort</text></g>
+<g><rect class="bx" x="648" y="228" width="212" height="88" rx="6"/><text class="t-b" x="754" y="278" text-anchor="middle">Bottom-up index del</text></g>
+<g><rect class="bx-acc" x="648" y="328" width="212" height="88" rx="6"/><text class="t-b" x="754" y="378" text-anchor="middle">Autovacuum pacing</text></g>
+
+<text class="t-k" x="916" y="24">B. VERSIONING SPECTRUM -- ABORT SPEED VS. GARBAGE COLLECTION</text>
+<line class="ln-acc" x1="924" y1="92" x2="1720" y2="92" marker-end="url(#dg-ah-acc)"/>
+<g><rect class="bx-acc" x="916" y="128" width="190" height="288" rx="6"/><text class="t-k" x="932" y="160">01 PG HEAP+HOT</text><text class="t-h" x="932" y="196">Append Tuple</text><text class="t-s" x="932" y="232">O(1) instant rollback</text><text class="t-s" x="932" y="260">In-page HOT pruning</text><text class="t-acc t-s" x="932" y="388">Fast PK + sec idx</text></g>
+<g><rect class="bx" x="1120" y="128" width="190" height="288" rx="6"/><text class="t-k" x="1136" y="160">02 INNODB UNDO</text><text class="t-h" x="1136" y="196">In-Place B-Tree</text><text class="t-s" x="1136" y="232">Rollback replays undo</text><text class="t-s" x="1136" y="260">Clustered PK lookup</text><text class="t-s" x="1136" y="388">Slow long abort</text></g>
+<g><rect class="bx" x="1324" y="128" width="190" height="288" rx="6"/><text class="t-k" x="1340" y="160">03 ROCKSDB LSM</text><text class="t-h" x="1340" y="196">SST Compaction</text><text class="t-s" x="1340" y="232">Sequential memtable</text><text class="t-s" x="1340" y="260">Range-read bloom cost</text><text class="t-s" x="1340" y="388">Compaction CPU</text></g>
+<g><rect class="bx" x="1528" y="128" width="208" height="288" rx="6"/><text class="t-k" x="1544" y="160">04 SQLITE WAL</text><text class="t-h" x="1544" y="196">Page-Frame Log</text><text class="t-s" x="1544" y="232">Embedded 0-daemon</text><text class="t-s" x="1544" y="260">Single concurrent writer</text><text class="t-warn t-s" x="1544" y="388">1 writer lock</text></g>
+</svg>

@@ -1,0 +1,182 @@
+<!-- ============================== 04 - ARCHITECTURE MAP ============================== -->
+<section class="slide s" data-title="Wasmtime Runtime Map">
+  <header class="s-head">
+    <div class="s-kicker"><span class="chip">Ch 2 - Runtime Core</span><span>Click any SVG module to inspect memory &amp; ABI invariants</span></div>
+    <h2 class="s-title">Wasmtime Component Host -- Cranelift AOT to WASI Capability Table</h2>
+  </header>
+  <div class="s-body">
+    <div class="am-wrap" data-widget="select" data-initial="cranelift">
+      <figure class="fig"><!--#svg s04-archmap--></figure>
+      <div class="vstack" style="min-height:0">
+        <div class="c acc" data-panel="cranelift"><h3 class="c-h">wasmparser &amp; Cranelift AOT</h3>
+          <div class="kv-row"><span class="fn">Input</span><span>Wasm 2.0 / Component binary</span></div>
+          <div class="kv-row"><span class="fn">Role</span><span>Type-stack proof + VeriISLE codegen</span></div>
+          <div class="kv-row"><span class="fn">Output</span><span>Read-only mmap .cwasm ELF artifact</span></div>
+          <div class="kv-row"><span class="fn">Boundary</span><span>Zero runtime JIT pages (W^X strict)</span></div>
+          <div class="hstack" style="margin-top:10px"><span class="bd impl">Shipped</span></div></div>
+        <div class="c acc" data-panel="pooling" hidden><h3 class="c-h">pooling-allocator</h3>
+          <div class="kv-row"><span class="fn">Input</span><span>Pre-allocated virtual slot ring</span></div>
+          <div class="kv-row"><span class="fn">Role</span><span>Linux uffd / madvise CoW page reset</span></div>
+          <div class="kv-row"><span class="fn">Output</span><span>Clean instance in ~18 microseconds</span></div>
+          <div class="kv-row"><span class="fn">Boundary</span><span>Touches only dirtied 64 KiB Wasm pages</span></div>
+          <div class="hstack" style="margin-top:10px"><span class="bd impl">Shipped</span></div></div>
+        <div class="c acc" data-panel="guardmem" hidden><h3 class="c-h">virtual-guard-arena</h3>
+          <div class="kv-row"><span class="fn">Input</span><span>32-bit Wasm ptr + static offset</span></div>
+          <div class="kv-row"><span class="fn">Role</span><span>6 GiB PROT_NONE span traps OOB access</span></div>
+          <div class="kv-row"><span class="fn">Output</span><span>0-branch native load/store instruction</span></div>
+          <div class="kv-row"><span class="fn">Boundary</span><span>SIGSEGV caught &amp; turned into WasmTrap</span></div>
+          <div class="hstack" style="margin-top:10px"><span class="bd impl">Shipped</span></div></div>
+        <div class="c acc" data-panel="witabi" hidden><h3 class="c-h">wit-canonical-abi</h3>
+          <div class="kv-row"><span class="fn">Input</span><span>WIT interface records, strings, variants</span></div>
+          <div class="kv-row"><span class="fn">Role</span><span>Shared-nothing lift &amp; lower adapters</span></div>
+          <div class="kv-row"><span class="fn">Output</span><span>Validated copy via target cabi_realloc</span></div>
+          <div class="kv-row"><span class="fn">Boundary</span><span>Components never share raw pointers</span></div>
+          <div class="hstack" style="margin-top:10px"><span class="bd impl">WASI 0.2</span></div></div>
+        <div class="c muted" data-panel="wasi03" hidden><h3 class="c-h">wasi-0.3-async (Draft)</h3>
+          <div class="kv-row"><span class="fn">Input</span><span>Component Model stream&lt;T&gt; &amp; future&lt;T&gt;</span></div>
+          <div class="kv-row"><span class="fn">Role</span><span>Stackless concurrent WIT composition</span></div>
+          <div class="kv-row"><span class="fn">Output</span><span>Zero-poll native async across languages</span></div>
+          <div class="kv-row"><span class="fn">Boundary</span><span>W3C Phase-2/3 draft -- gated flag</span></div>
+          <div class="hstack" style="margin-top:10px"><span class="bd design">W3C Draft</span></div></div>
+        <div class="c acc" data-panel="captable" hidden><h3 class="c-h">wasi-0.2-resource-table</h3>
+          <div class="kv-row"><span class="fn">Input</span><span>Host-granted Dir / HTTP Outgoing cap</span></div>
+          <div class="kv-row"><span class="fn">Role</span><span>Unforgeable u32 index -&gt; host resource</span></div>
+          <div class="kv-row"><span class="fn">Output</span><span>Scoped I/O + borrow lifetime check</span></div>
+          <div class="kv-row"><span class="fn">Boundary</span><span>Dropped cleanly at request completion</span></div>
+          <div class="hstack" style="margin-top:10px"><span class="bd impl">WASI 0.2</span></div></div>
+      </div>
+    </div>
+  </div>
+  <footer class="s-foot"><span class="s-src">Source: Bytecode Alliance Wasmtime Architecture &amp; Bosamiya et al. VeriISLE (PLDI 2023)</span><span class="s-pg">{{PG}}</span></footer>
+  <aside class="notes">
+    <div class="script">
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="select:cranelift">Click: Cranelift AOT</button>
+        <button type="button" class="act-cue" data-act="select:pooling">Click: pooling-allocator</button>
+        <button type="button" class="act-cue" data-act="select:guardmem">Click: virtual-guard-arena</button>
+        <p>Click each runtime block to inspect its boundary. At the top, <strong>Cranelift AOT</strong> emits immutable read-exec machine code with strict write-xor-execute enforcement. Below it, <strong>pooling-allocator and virtual-guard-arena</strong> recycle 6 GiB virtual address slots without calling kernel mmap.</p>
+      </div>
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="select:witabi">Click: wit-canonical-abi</button>
+        <button type="button" class="act-cue" data-act="select:wasi03">Click: wasi-0.3-async</button>
+        <button type="button" class="act-cue" data-act="select:captable">Click: wasi-resource-table</button>
+        <p>When a Rust auth component calls a Python policy component, <strong>wit-canonical-abi</strong> lifts and lowers typed records across separate linear memories so neither module can corrupt the other. Down at the base, <strong>wasi-0.2-resource-table</strong> enforces unforgeable capability handles while WASI 0.3 async streams remain gated.</p>
+      </div>
+    </div>
+    <div class="qa">
+      <p><strong>Defense Memo (Architecture Map)</strong> -- "Doesn't reserving 6 GiB per pooled instance exhaust RAM after 20 instances?" -> No! Virtual address space on 64-bit Linux spans 128 TiB; unmapped PROT_NONE guard pages allocate zero physical RAM frames until committed inside the active Wasm heap limit.</p>
+    </div>
+  </aside>
+</section>
+
+<!-- ============================== 05 - COUNTERFACTUAL TOGGLES ============================== -->
+<section class="slide s" data-title="Counterfactual Sandbox Ablation">
+  <header class="s-head">
+    <div class="s-kicker"><span class="chip">Ch 2 - Runtime Core</span><span>Turn 1 runtime mechanism OFF to expose performance or security cost</span></div>
+    <h2 class="s-title">Counterfactual Ablation -- Guard Pages, Pooling &amp; Capability Handles</h2>
+  </header>
+  <div class="s-body">
+    <div class="cols" style="grid-template-columns:420px minmax(0,1fr);flex:1 1 auto" data-widget="cf">
+      <div class="vstack" role="group" aria-label="Runtime mechanism switches">
+        <button class="sw" type="button" role="switch" data-cf="guard"><span class="knob" aria-hidden="true"></span><span class="swl"><span class="swn">virtual-guard-pages</span><span class="sws">Hardware MMU trap on u32 OOB</span></span><span class="swst">ON</span></button>
+        <button class="sw" type="button" role="switch" data-cf="pool"><span class="knob" aria-hidden="true"></span><span class="swl"><span class="swn">pooling-slot-alloc</span><span class="sws">Pre-mapped VMA + CoW reset</span></span><span class="swst">ON</span></button>
+        <button class="sw" type="button" role="switch" data-cf="cap"><span class="knob" aria-hidden="true"></span><span class="swl"><span class="swn">wasi-cap-handles</span><span class="sws">Deny-by-default scoped I/O</span></span><span class="swst">ON</span></button>
+        <p class="fn">Disable 1 switch at a time; click again to restore full Wasmtime defaults</p>
+      </div>
+      <div class="vstack" style="min-height:0">
+        <div class="vstack" data-variant="all">
+          <figure class="fig"><!--#svg s05-cf-all--></figure>
+          <div class="cols r-5-7">
+            <div class="c compact"><p class="c-k">Broken Guarantee</p><p>None -- zero bounds branches, zero mmap churn, zero ambient I/O</p></div>
+            <div class="c primary compact"><p class="c-k">Production Envelope</p><p><strong>18 us cold spawn, 52K req/s/core &amp; supply-chain containment</strong></p></div>
+          </div>
+        </div>
+        <div class="vstack" data-variant="guard" hidden>
+          <figure class="fig"><!--#svg s05-cf-guard--></figure>
+          <div class="cols r-5-7">
+            <div class="c compact warn"><p class="c-k">Broken Optimization</p><p>Zero-branch memory -- emits explicit CMP + JAE on every load/store</p></div>
+            <div class="c compact warn"><p class="c-k">Measured Regression</p><p>+25 to +34% CPU execution tax on tight codec and parser loops</p></div>
+          </div>
+        </div>
+        <div class="vstack" data-variant="pool" hidden>
+          <figure class="fig"><!--#svg s05-cf-pool--></figure>
+          <div class="cols r-5-7">
+            <div class="c compact warn"><p class="c-k">Broken Optimization</p><p>Syscall-free reset -- invokes kernel mmap/munmap per request</p></div>
+            <div class="c compact warn"><p class="c-k">Measured Regression</p><p>Kernel VMA lock + TLB shootdowns slow spawn 38x (18 us -&gt; 685 us)</p></div>
+          </div>
+        </div>
+        <div class="vstack" data-variant="cap" hidden>
+          <figure class="fig"><!--#svg s05-cf-cap--></figure>
+          <div class="cols r-5-7">
+            <div class="c compact warn"><p class="c-k">Broken Security Wall</p><p>Least privilege -- exposes ambient process env vars, FS, and net</p></div>
+            <div class="c compact warn"><p class="c-k">Security Consequence</p><p>Malicious npm/crate dependency exfiltrates AWS_SECRET_ACCESS_KEY</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer class="s-foot"><span class="s-src">Source: Wasmtime PoolingInstanceAllocator &amp; Sightglass Benchmark Ablation</span><span class="s-pg">{{PG}}</span></footer>
+  <aside class="notes">
+    <div class="script">
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="cf:guard">Click: virtual-guard-pages OFF</button>
+        <button type="button" class="act-cue" data-act="cf:pool">Click: pooling-slot-alloc OFF</button>
+        <p>Use the three switches to verify why all three layers are essential. Flip <strong>virtual-guard-pages OFF</strong> first: Cranelift must emit explicit compare-and-branch bounds checks before every memory access, adding up to 34% CPU overhead. Flip <strong>pooling-slot-alloc OFF</strong> next: calling kernel mmap and munmap per request triggers multicore TLB shootdowns and slows startup 38x.</p>
+      </div>
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="cf:cap">Click: wasi-cap-handles OFF</button>
+        <button type="button" class="act-cue" data-act="cf:all">Click: Restore All ON</button>
+        <p>Now turn <strong>wasi-cap-handles OFF</strong>. Even with perfect linear-memory bounds safety, a compromised dependency inherits ambient POSIX authority to read environment secrets and dial internal metadata IPs. Restoring all three switches locks down speed and least-privilege security together.</p>
+      </div>
+    </div>
+    <div class="qa">
+      <p><strong>Defense Memo (Ablation)</strong> -- "When would anyone deliberately run with virtual-guard-pages OFF?" -> Only on constrained 32-bit embedded microcontrollers (Cortex-M / RISC-V32) that lack a 64-bit MMU virtual address space.</p>
+    </div>
+  </aside>
+</section>
+
+<!-- ============================== 06 - SEQUENCE STEPPER ============================== -->
+<section class="slide s" data-title="Per-Request Execution Stepper">
+  <header class="s-head">
+    <div class="s-kicker"><span class="chip">Ch 2 - Runtime Core</span><span>Step through stages 1-4 of a disposable per-request sandbox</span></div>
+    <h2 class="s-title">Per-Request Sandbox Lifecycle -- Deploy Proof to Zero-Residue Wipe</h2>
+  </header>
+  <div class="s-body">
+    <div class="stp wide" data-widget="stepper">
+      <div class="stp-flow">
+        <div class="stp-rail">
+          <button class="stp-dot" type="button" data-step="1"><span class="sn">1</span>CFI &amp; AOT</button>
+          <button class="stp-dot" type="button" data-step="2"><span class="sn">2</span>18 us Pool</button>
+          <button class="stp-dot" type="button" data-step="3"><span class="sn">3</span>MMU Execute</button>
+          <button class="stp-dot" type="button" data-step="4"><span class="sn">4</span>WIT &amp; Wipe</button>
+        </div>
+        <figure class="fig"><!--#svg s06-flow-seq--></figure>
+      </div>
+      <div class="stp-panel c">
+        <div class="stp-card" data-step="1"><h4>1 - Deploy-Time CFI Verification</h4><div class="eq">validate(wasm) -&gt; .cwasm</div><ul class="ul"><li>Return addresses live outside linear heap</li><li>Indirect calls enforce signature hashes</li></ul></div>
+        <div class="stp-card" data-step="2" hidden><h4>2 - Pooling Slot &amp; CoW Reset</h4><div class="eq">claim_slot() -&gt; 18.4 us</div><ul class="ul"><li>Reuses pre-reserved virtual memory slot</li><li>Zeroes only pages dirtied by prior call</li></ul></div>
+        <div class="stp-card" data-step="3" hidden><h4>3 - Native Guard-Page Execution</h4><div class="eq">mov eax, [r15 + rcx + imm]</div><ul class="ul"><li>u32 index zero-extended into 64-bit reg</li><li>Any OOB hits PROT_NONE &amp; traps cleanly</li></ul></div>
+        <div class="stp-card" data-step="4" hidden><h4>4 - WIT Canonical Lift &amp; Recycle</h4><div class="eq">drop(handles) + release_slot()</div><ul class="ul"><li>Copies HTTP response out of linear heap</li><li>Guarantees 0 bytes survive to next tenant</li></ul></div>
+        <div class="stp-nav"><button class="btn" type="button" data-nav="prev">Prev</button><button class="btn" type="button" data-nav="next">Next</button><span class="cnt">1 / 4</span></div>
+      </div>
+    </div>
+  </div>
+  <footer class="s-foot"><span class="s-src">Source: W3C WebAssembly 2.0 Spec &amp; Component Model Canonical ABI</span><span class="s-pg">{{PG}}</span></footer>
+  <aside class="notes">
+    <div class="script">
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="step:1">Click: Step 1 CFI &amp; AOT</button>
+        <button type="button" class="act-cue" data-act="step:2">Click: Step 2 18 us Pool</button>
+        <p>Follow the four steps of a disposable Wasm request. At Step 1, upload-time validation proves control-flow integrity once: return addresses sit on a separate machine stack invisible to Wasm pointers, blocking classic ROP exploits. At Step 2, an incoming request claims a pooled slot in <strong>18.4 microseconds</strong> by resetting only dirtied pages.</p>
+      </div>
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="step:3">Click: Step 3 MMU Execute</button>
+        <button type="button" class="act-cue" data-act="step:4">Click: Step 4 WIT &amp; Wipe</button>
+        <p>At Step 3, native x86_64 or ARM64 loads zero-extend 32-bit guest indices directly into a 6 GiB guarded span so out-of-bounds bugs trigger a clean deterministic trap instead of corrupting host memory. Step 4 marshals the typed response through <strong>WIT Canonical ABI</strong> and wipes every capability handle before returning the slot.</p>
+      </div>
+    </div>
+    <div class="qa">
+      <p><strong>Defense Memo (Stepper)</strong> -- "Can a buffer overflow inside a C module compiled to Wasm still corrupt variables inside its OWN linear memory?" -> Yes, intra-sandbox C memory bugs remain possible within that single request's linear heap, which is why wiping the instance after every request prevents cross-request persistence.</p>
+    </div>
+  </aside>
+</section>

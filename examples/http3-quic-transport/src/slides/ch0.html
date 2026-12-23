@@ -1,0 +1,37 @@
+<!-- ============================== 01 - COVER ============================== -->
+<section class="slide cover" data-title="Cover">
+  <p class="cv-kicker">NETWORK PROTOCOL ENGINEERING - IETF RFC 9000 &amp; RFC 9114</p>
+  <h1 class="cv-title">HTTP/3 &amp; QUIC Transport Protocol Architecture</h1>
+  <p class="cv-sub">Eliminating TCP Head-of-Line Blocking with Independent UDP Streams and 0-RTT TLS 1.3</p>
+  <div class="cv-meta">
+    <span class="bd plain mono">IETF RFC 9000..9204 - Tokyo Night Theme - 2-Way Presenter Sync</span>
+  </div>
+  <figure class="fig" style="margin-top:28px"><!--#svg s01-hero-pipeline--></figure>
+  <nav class="chap-strip" aria-label="Chapters" style="margin-top:32px">
+    <a class="chap" href="#/2"><span class="cn">01 - S02-03</span><span class="ct">Why Replace TCP?</span><span class="cs">Ossification &amp; 3-Lens Matrix</span></a>
+    <a class="chap" href="#/4"><span class="cn">02 - S04-06</span><span class="ct">QUIC Wire Engine</span><span class="cs">Endpoint Map, Ablation &amp; Recovery</span></a>
+    <a class="chap" href="#/7"><span class="cn">03 - S07-08</span><span class="ct">Lossy-WAN Pareto</span><span class="cs">Goodput/CPU &amp; RFC Defense FAQ</span></a>
+  </nav>
+  <div class="keys" aria-label="Keyboard Shortcuts">
+    <span class="k"><kbd>&larr;</kbd><kbd>&rarr;</kbd> Navigate</span>
+    <span class="k"><kbd>S</kbd> Presenter Mode</span>
+    <span class="k"><kbd>O</kbd> Overview</span>
+    <span class="k"><kbd>T</kbd> Theme</span>
+    <span class="k"><kbd>N</kbd> Notes</span>
+  </div>
+  <aside class="notes">
+    <div class="script">
+      <div class="script-step">
+        <span class="stage-cue">Gaze: One-line subtitle under title</span>
+        <p>Welcome everyone. HTTP/2 promised to solve web concurrency by multiplexing dozens of requests onto one TCP socket, yet on a 2% lossy mobile network HTTP/2 actually trails six parallel HTTP/1.1 connections. Today we dissect how <strong>QUIC and HTTP/3 move transport state into encrypted UDP frames</strong> to eliminate kernel head-of-line blocking.</p>
+      </div>
+      <div class="script-step">
+        <span class="stage-cue">Gesture: Five-stage packet pipeline 01 to 05</span>
+        <p>Walk left to right across the five stages. Connection IDs decouple sessions from client IP addresses, TLS 1.3 handshake messages ride inside initial QUIC CRYPTO frames, and <strong>per-stream reorder buffers pair with monotonic packet numbers</strong> so one lost datagram never stalls unrelated assets.</p>
+      </div>
+    </div>
+    <div class="qa">
+      <p><strong>Defense Memo (Cover)</strong> -- "Why build QUIC over UDP instead of defining a new IP protocol number?" -> Consumer NATs and enterprise firewalls drop unknown IP protocol numbers like SCTP (132), whereas UDP port 443 traverses >95% of internet paths unmodified.</p>
+    </div>
+  </aside>
+</section>

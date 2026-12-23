@@ -1,0 +1,86 @@
+<!-- ============================== 02 - EVALUATION AXES ============================== -->
+<section class="slide s" data-title="Sandbox Evaluation Grid">
+  <header class="s-head">
+    <div class="s-kicker"><span class="chip">Ch 1 - Framing</span><span>Software Fault Isolation vs. Hardware Virtualization</span></div>
+    <h2 class="s-title">3 Axes x 3 Lenses -- Balancing Fault Walls, Cold-Start &amp; POSIX Reach</h2>
+  </header>
+  <div class="s-body">
+    <figure class="fig"><!--#svg s02-axes-framework--></figure>
+    <div class="strip">
+      <div class="c primary compact"><p class="c-k">Rule 1 - Zero Ambient I/O</p><p class="big-p"><strong>No global paths or sockets</strong>; every handle injected explicitly</p></div>
+      <div class="c primary compact"><p class="c-k">Rule 2 - Per-Request Fresh</p><p class="big-p"><strong>18 us pooling reset</strong> eliminates warm-container state leaks</p></div>
+      <div class="c primary compact"><p class="c-k">Rule 3 - Honest TCB Scope</p><p class="big-p"><strong>Compiler SFI != KVM EPT</strong>; layer both for hostile tenants</p></div>
+    </div>
+  </div>
+  <footer class="s-foot"><span class="s-src">Source: Haas et al. (PLDI 2017), Bytecode Alliance Wasmtime &amp; AWS Firecracker (NSDI 2020)</span><span class="s-pg">{{PG}}</span></footer>
+  <aside class="notes">
+    <div class="script">
+      <div class="script-step">
+        <span class="stage-cue">Gaze: Left 3x3 sandbox evaluation grid (Panel A)</span>
+        <p>Start with our three orthogonal evaluation lenses on the left: T1 isolation strength, T2 cold-start and memory density, and T3 polyglot ABI reach. A fair comparison never claims software fault isolation makes hardware hypervisors obsolete; instead, we measure <strong>trusted computing base size alongside instantiation cost</strong>.</p>
+      </div>
+      <div class="script-step">
+        <span class="stage-cue">Gaze: Right isolation spectrum 01 to 04 (Panel B)</span>
+        <p>Compare the four runtimes on the right. Firecracker KVM MicroVMs give you full unmodified Linux kernels behind Intel EPT page tables, yet 125 milliseconds and 30 megabytes per VM force providers to reuse warm instances across requests. <strong>Wasmtime resets a fresh instance in 18 microseconds</strong> so zero state lingers between calls.</p>
+      </div>
+    </div>
+    <div class="qa">
+      <p><strong>Defense Memo (Framing)</strong> -- "How does Wasm prevent an infinite `while(true)` loop from starving host threads?" -> Cranelift injects lightweight epoch-counter checks at loop back-edges and function prologues, trapping runaway guests deterministically on timer tick without OS thread kill hazards.</p>
+    </div>
+  </aside>
+</section>
+
+<!-- ============================== 03 - 3-LENS MATRIX ============================== -->
+<section class="slide s" data-title="3-Lens Sandbox Runtime Matrix">
+  <header class="s-head">
+    <div class="s-kicker"><span class="chip">Ch 1 - Framing</span><span>Select any runtime row to inspect security proofs &amp; limits</span></div>
+    <h2 class="s-title">Cloud &amp; Plugin Sandbox Runtime Comparison Matrix</h2>
+  </header>
+  <div class="s-body">
+    <div class="mx-wrap" data-widget="matrix">
+      <div class="mx-left">
+        <div class="mx-bar">
+          <div class="tabs" role="tablist" aria-label="Lens selector">
+            <button class="tab" type="button" role="tab" data-lens="t1">T1 Security &amp; Isolation</button>
+            <button class="tab" type="button" role="tab" data-lens="t2">T2 Cold-Start &amp; Density</button>
+            <button class="tab" type="button" role="tab" data-lens="t3">T3 Polyglot &amp; POSIX Fit</button>
+          </div>
+          <div class="tabs" aria-label="Cohort scope">
+            <button class="tab sm" type="button" data-view="core">Core Sandboxes</button>
+            <button class="tab sm" type="button" data-view="full">Full View</button>
+          </div>
+        </div>
+        <div class="mx-scroll tscroll" aria-live="polite"></div>
+        <div class="hstack" style="justify-content:space-between">
+          <p class="mx-foot fn"></p>
+          <div class="glegend"><span class="gr" data-g="1">Lowest</span><span class="gr" data-g="2">Low</span><span class="gr" data-g="3">Low-Mid</span><span class="gr" data-g="4">Mid</span><span class="gr" data-g="5">Mid-High</span><span class="gr" data-g="6">High</span><span class="gr" data-g="7">Highest</span><span class="gr goal">Target</span><span class="gr na">N/A</span></div>
+        </div>
+      </div>
+      <div class="insp c" aria-live="polite"></div>
+    </div>
+  </div>
+  <footer class="s-foot"><span class="s-src">Source: data/matrix-data.js - Wasmtime 27, Firecracker 1.9, V8 Isolates, Linux OCI runc</span><span class="s-pg">{{PG}}</span></footer>
+  <aside class="notes">
+    <div class="script">
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="lens:t1">Click: T1 Security &amp; Isolation</button>
+        <button type="button" class="act-cue" data-act="tool:wasmtime">Click: Wasmtime WASI 0.2</button>
+        <p>Click through the matrix rows to inspect where each sandbox wins and where it compromises. Under T1 Security, <strong>Wasmtime WASI 0.2</strong> earns Highest on capability least-privilege and formally verified VeriISLE lowering, while Firecracker holds Highest on hardware MMU hypervisor separation.</p>
+      </div>
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="tool:firecracker">Click: Firecracker Row</button>
+        <button type="button" class="act-cue" data-act="lens:t2">Click: T2 Cold-Start &amp; Density</button>
+        <p>Select Firecracker and switch to T2 Cold-Start and Density. Booting a minimal guest Linux kernel in 125 milliseconds is fast for a VM, yet Wasmtime spawns 10,000 isolated instances per gigabyte in microseconds.</p>
+      </div>
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="lens:t3">Click: T3 Polyglot &amp; POSIX</button>
+        <button type="button" class="act-cue" data-act="view:full">Click: Full View</button>
+        <button type="button" class="act-cue" data-act="view:core">Click: Core Sandboxes</button>
+        <p>Flip to T3 Polyglot Fit, expand Full View to see standard OCI containers, and return to Core Sandboxes. Notice our transparency on compatibility: <strong>WASI 0.2 intentionally omits fork() and raw sockets</strong>, while native async streams remain tracked on the WASI 0.3 target row.</p>
+      </div>
+    </div>
+    <div class="qa">
+      <p><strong>Defense Memo (Matrix)</strong> -- "Why is V8 Isolate rated lower on T1 TCB Security than Wasmtime?" -> V8 includes multi-tier dynamic JS JIT compilers and shared garbage-collected heaps (~2M+ LoC), whereas Wasmtime uses offline Cranelift AOT with formally verified ISLE lowering rules.</p>
+    </div>
+  </aside>
+</section>

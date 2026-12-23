@@ -1,0 +1,7 @@
+<svg class="dg" viewBox="0 0 1160 360" role="img" aria-labelledby="w08q1-t w08q1-d">
+<title id="w08q1-t">Q1 Virtual Guard Pages vs. Software Bounds Branches</title>
+<desc id="w08q1-d">64-bit virtual address reservation covers maximum 32-bit u32 index + 32-bit offset reach with zero physical RAM wasted.</desc>
+<g><rect class="bx" x="20" y="36" width="520" height="280" rx="8"/><text class="t-k" x="44" y="76">SOFTWARE BOUNDS CHECK</text><text class="t-h" x="44" y="116">CMP idx, len + JAE trap</text><text class="t-b" x="44" y="162">Works in 32-bit address spaces</text><text class="t-s" x="44" y="198">Pollutes branch predictor on every array access</text><g><rect class="pill-warn" x="44" y="248" width="196" height="30" rx="15"/><text class="t-s" x="142" y="268" text-anchor="middle">+25-34% Overhead</text></g></g>
+<line class="ln-acc" x1="552" y1="176" x2="608" y2="176" marker-end="url(#dg-ah-acc)"/>
+<g><rect class="bx-acc" x="620" y="36" width="520" height="280" rx="8"/><text class="t-k" x="644" y="76">64-BIT VIRTUAL GUARD ARENA</text><text class="t-h" x="644" y="116">4 GiB Heap + 2 GiB PROT_NONE</text><text class="t-b" x="644" y="162">Single native mov [r15 + rax + imm] load</text><text class="t-s" x="644" y="198">Unmapped virtual pages consume 0 bytes of physical RAM</text><g><rect class="pill-good" x="644" y="248" width="196" height="30" rx="15"/><text class="t-s" x="742" y="268" text-anchor="middle">Hardware MMU Trap</text></g></g>
+</svg>

@@ -1,0 +1,27 @@
+<svg class="dg" viewBox="0 0 1744 450" role="img" aria-labelledby="w02-t w02-d">
+<title id="w02-t">Multi-Tenant Sandbox Evaluation Grid and Isolation Spectrum</title>
+<desc id="w02-d">Left evaluates Memory Safety, Startup Density, and Polyglot ABI across Security, Efficiency, and Portability lenses; right contrasts four cloud sandboxing technologies.</desc>
+<text class="t-k" x="4" y="24">A. 3 AXES x 3 LENSES -- MULTI-TENANT SANDBOX EVALUATION GRID</text>
+<g><rect class="bx-soft" x="200" y="44" width="212" height="72" rx="6"/><text class="t-b" x="216" y="74" style="font-weight:700;fill:var(--text-1)">T1 Isolation</text><text class="t-s" x="216" y="100">TCB size &amp; fault wall</text></g>
+<g><rect class="bx-soft" x="424" y="44" width="212" height="72" rx="6"/><text class="t-b" x="440" y="74" style="font-weight:700;fill:var(--text-1)">T2 Cold-Start</text><text class="t-s" x="440" y="100">Faster &amp; denser = higher</text></g>
+<g><rect class="bx-soft" x="648" y="44" width="212" height="72" rx="6"/><text class="t-b" x="664" y="74" style="font-weight:700;fill:var(--text-1)">T3 Polyglot ABI</text><text class="t-s" x="664" y="100">Language &amp; OS reach</text></g>
+<g><rect class="bx-soft" x="4" y="128" width="184" height="88" rx="6"/><text class="t-h" x="20" y="166">Memory</text><text class="t-s" x="20" y="196">Linear vs VM EPT</text></g>
+<g><rect class="bx-soft" x="4" y="228" width="184" height="88" rx="6"/><text class="t-h" x="20" y="266">Syscalls</text><text class="t-s" x="20" y="296">POSIX vs WASI cap</text></g>
+<g><rect class="bx-soft" x="4" y="328" width="184" height="88" rx="6"/><text class="t-h" x="20" y="366">Lifecycle</text><text class="t-s" x="20" y="396">Spawn &amp; teardown</text></g>
+<g><rect class="bx-acc" x="200" y="128" width="212" height="88" rx="6"/><text class="t-b" x="306" y="178" text-anchor="middle">SFI + guard pages</text></g>
+<g><rect class="bx" x="200" y="228" width="212" height="88" rx="6"/><text class="t-b" x="306" y="278" text-anchor="middle">Zero ambient auth</text></g>
+<g><rect class="bx" x="200" y="328" width="212" height="88" rx="6"/><text class="t-b" x="306" y="378" text-anchor="middle">Fuel &amp; epoch traps</text></g>
+<g><rect class="bx" x="424" y="128" width="212" height="88" rx="6"/><text class="t-b" x="530" y="178" text-anchor="middle">&lt; 100 KiB footprint</text></g>
+<g><rect class="bx" x="424" y="228" width="212" height="88" rx="6"/><text class="t-b" x="530" y="278" text-anchor="middle">In-process trampoline</text></g>
+<g><rect class="bx-acc" x="424" y="328" width="212" height="88" rx="6"/><text class="t-b" x="530" y="378" text-anchor="middle">18 us pool reset</text></g>
+<g><rect class="bx" x="648" y="128" width="212" height="88" rx="6"/><text class="t-b" x="754" y="178" text-anchor="middle">Rust / C / Go / Py</text></g>
+<g><rect class="bx" x="648" y="228" width="212" height="88" rx="6"/><text class="t-b" x="754" y="278" text-anchor="middle">WIT typed records</text></g>
+<g><rect class="bx" x="648" y="328" width="212" height="88" rx="6"/><text class="t-b" x="754" y="378" text-anchor="middle">x86_64 &amp; ARM64 AOT</text></g>
+
+<text class="t-k" x="916" y="24">B. ISOLATION SPECTRUM -- COLD-START SPEED VS. LEGACY POSIX</text>
+<line class="ln-acc" x1="924" y1="92" x2="1720" y2="92" marker-end="url(#dg-ah-acc)"/>
+<g><rect class="bx-acc" x="916" y="128" width="190" height="288" rx="6"/><text class="t-k" x="932" y="160">01 WASMTIME WASI</text><text class="t-h" x="932" y="196">SFI + Cap ABI</text><text class="t-s" x="932" y="232">18 us pool startup</text><text class="t-s" x="932" y="260">Deny-by-default I/O</text><text class="t-acc t-s" x="932" y="388">10,000+ / GB</text></g>
+<g><rect class="bx" x="1120" y="128" width="190" height="288" rx="6"/><text class="t-k" x="1136" y="160">02 V8 ISOLATES</text><text class="t-h" x="1136" y="196">JS/Wasm Heap</text><text class="t-s" x="1136" y="232">~2 ms isolate spawn</text><text class="t-s" x="1136" y="260">Large JIT runtime TCB</text><text class="t-s" x="1136" y="388">JS ecosystem</text></g>
+<g><rect class="bx" x="1324" y="128" width="190" height="288" rx="6"/><text class="t-k" x="1340" y="160">03 FIRECRACKER</text><text class="t-h" x="1340" y="196">KVM MicroVM</text><text class="t-s" x="1340" y="232">Hardware EPT wall</text><text class="t-s" x="1340" y="260">~125 ms boot / 30 MB</text><text class="t-s" x="1340" y="388">Full Linux ABI</text></g>
+<g><rect class="bx" x="1528" y="128" width="208" height="288" rx="6"/><text class="t-k" x="1544" y="160">04 OCI CONTAINER</text><text class="t-h" x="1544" y="196">Namespaces</text><text class="t-s" x="1544" y="232">Shared Linux syscalls</text><text class="t-s" x="1544" y="260">300-800 ms cold pull</text><text class="t-warn t-s" x="1544" y="388">Shared kernel</text></g>
+</svg>

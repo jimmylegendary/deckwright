@@ -1,0 +1,37 @@
+<!-- ============================== 01 - COVER ============================== -->
+<section class="slide cover" data-title="Cover">
+  <p class="cv-kicker">DATABASE INTERNALS DEEP-DIVE - POSTGRESQL 17 STORAGE</p>
+  <h1 class="cv-title">PostgreSQL MVCC, Heap Tuples &amp; ARIES WAL Recovery</h1>
+  <p class="cv-sub">Snapshot Isolation, Heap-Only Tuples (HOT), and Full-Page Write Crash Safety</p>
+  <div class="cv-meta">
+    <span class="bd plain mono">PostgreSQL 17 Storage Core - 5 Themes - 2-Way Presenter Sync</span>
+  </div>
+  <figure class="fig" style="margin-top:28px"><!--#svg s01-hero-pipeline--></figure>
+  <nav class="chap-strip" aria-label="Chapters" style="margin-top:32px">
+    <a class="chap" href="#/2"><span class="cn">01 - S02-03</span><span class="ct">MVCC Trade-Offs</span><span class="cs">Heap vs. Undo vs. LSM Matrix</span></a>
+    <a class="chap" href="#/4"><span class="cn">02 - S04-06</span><span class="ct">Buffer, HOT &amp; WAL</span><span class="cs">Subsystem Map, Ablation &amp; ARIES</span></a>
+    <a class="chap" href="#/7"><span class="cn">03 - S07-08</span><span class="ct">OLTP Pareto &amp; FAQ</span><span class="cs">Throughput/IOPS &amp; Freeze Q&amp;A</span></a>
+  </nav>
+  <div class="keys" aria-label="Keyboard Shortcuts">
+    <span class="k"><kbd>&larr;</kbd><kbd>&rarr;</kbd> Navigate</span>
+    <span class="k"><kbd>S</kbd> Presenter Mode</span>
+    <span class="k"><kbd>O</kbd> Overview</span>
+    <span class="k"><kbd>T</kbd> Theme</span>
+    <span class="k"><kbd>N</kbd> Notes</span>
+  </div>
+  <aside class="notes">
+    <div class="script">
+      <div class="script-step">
+        <span class="stage-cue">Gaze: Subtitle under main title</span>
+        <p>Welcome everyone. Every production engineer eventually hits a moment where PostgreSQL flies through 100,000 queries a second or stalls under dead-tuple bloat. Today we open the hood on <strong>multi-version concurrency control, Heap-Only Tuples, and ARIES write-ahead logging</strong> to see exactly why those behaviors happen.</p>
+      </div>
+      <div class="script-step">
+        <span class="stage-cue">Gesture: Five-stage storage pipeline 01 to 05</span>
+        <p>Trace the five blocks across the middle diagram. Readers take a lock-free xmin/xmax snapshot, scan 8 KiB slotted buffer pages, follow in-page HOT redirect chains without touching B-tree indexes, and rely on <strong>LSN-ordered WAL records plus background Radix-tree vacuuming</strong> to keep disk usage bounded.</p>
+      </div>
+    </div>
+    <div class="qa">
+      <p><strong>Defense Memo (Cover)</strong> -- "Why didn't PostgreSQL adopt in-place undo logs from day one?" -> Stonebraker's original Postgres design prioritized instant zero-I/O transaction rollback and time-travel versioning; PG 17's Radix TidStore and HOT pruning mitigate most heap-GC overhead.</p>
+    </div>
+  </aside>
+</section>

@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="engineering-whiteprint" data-themes="engineering-whiteprint,tokyo-night,swiss-grid,blueprint,corporate-clean" data-theme-base="assets/themes/">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PostgreSQL MVCC, Heap Tuples &amp; ARIES WAL Recovery</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/animations.css">
+<link rel="stylesheet" id="theme-link" href="assets/themes/engineering-whiteprint.css">
+<link rel="stylesheet" href="assets/deck.css">
+</head>
+<body>
+<svg class="dg dg-defs" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><defs>
+<marker id="dg-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="dg-ah-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ah-acc" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="dg-ah-dash" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ah-dash" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="dg-ah-hot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ah-hot" d="M0,1 L10,5 L0,9 z"/></marker>
+</defs></svg>
+<div class="deck">
+<!-- ============================== 01 - COVER ============================== -->
+<section class="slide cover" data-title="Cover">
+  <p class="cv-kicker">DATABASE INTERNALS DEEP-DIVE - POSTGRESQL 17 STORAGE</p>
+  <h1 class="cv-title">PostgreSQL MVCC, Heap Tuples &amp; ARIES WAL Recovery</h1>
+  <p class="cv-sub">Snapshot Isolation, Heap-Only Tuples (HOT), and Full-Page Write Crash Safety</p>
+  <div class="cv-meta">
+    <span class="bd plain mono">PostgreSQL 17 Storage Core - 5 Themes - 2-Way Presenter Sync</span>
+  </div>
+  <figure class="fig" style="margin-top:28px"><svg class="dg" viewBox="0 0 1680 184" role="img" aria-labelledby="pg01-t pg01-d">
+<title id="pg01-t">PostgreSQL MVCC and WAL Storage Pipeline</title>
+<desc id="pg01-d">Five stages from MVCC snapshot visibility through shared buffer pages, Heap-Only Tuple chains, WAL XLog flush, and autovacuum freeze.</desc>
+<line class="ln" x1="284" y1="92" x2="320" y2="92" marker-end="url(#dg-ah)"/>
+<line class="ln" x1="612" y1="92" x2="648" y2="92" marker-end="url(#dg-ah)"/>
+<line class="ln" x1="940" y1="92" x2="976" y2="92" marker-end="url(#dg-ah)"/>
+<line class="ln-acc" x1="1268" y1="92" x2="1304" y2="92" marker-end="url(#dg-ah-acc)"/>
+<g>
+  <rect class="bx" x="4" y="16" width="276" height="148" rx="8"/>
+  <text class="t-k" x="24" y="50">01 SNAPSHOT</text>
+  <text class="t-h" x="24" y="88">xmin / xmax Horizon</text>
+  <text class="t-s" x="24" y="122">Lock-free reader visibility</text>
+</g>
+<g>
+  <rect class="bx-acc" x="328" y="16" width="276" height="148" rx="8"/>
+  <text class="t-k" x="348" y="50">02 BUFFER POOL</text>
+  <text class="t-h" x="348" y="88">8 KiB Slotted Pages</text>
+  <text class="t-m" x="348" y="122">clock_sweep + usage_count</text>
+</g>
+<g>
+  <rect class="bx" x="656" y="16" width="276" height="148" rx="8"/>
+  <text class="t-k" x="676" y="50">03 IN-PAGE CHAIN</text>
+  <text class="t-h" x="676" y="88">Heap-Only Tuple</text>
+  <text class="t-s" x="676" y="122">Zero index churn on HOT update</text>
+</g>
+<g>
+  <rect class="bx" x="984" y="16" width="276" height="148" rx="8"/>
+  <text class="t-k" x="1004" y="50">04 DURABILITY</text>
+  <text class="t-h" x="1004" y="88">ARIES WAL &amp; FPW</text>
+  <text class="t-s" x="1004" y="122">LSN-ordered group fdatasync</text>
+</g>
+<g>
+  <rect class="bx-acc" x="1312" y="16" width="364" height="148" rx="8"/>
+  <text class="t-k" x="1332" y="50">05 MAINTENANCE</text>
+  <text class="t-h" x="1332" y="88">Vacuum &amp; XID Freeze</text>
+  <g><rect class="pill-good" x="1332" y="108" width="144" height="30" rx="15"/><text class="t-s" x="1404" y="128" text-anchor="middle" style="fill:var(--text-1)">PG 17 Shipped</text></g>
+  <g><rect class="bx-dash" x="1488" y="108" width="170" height="30" rx="15"/><text class="t-s" x="1573" y="128" text-anchor="middle">Undo TAM Next</text></g>
+</g>
+</svg></figure>
+  <nav class="chap-strip" aria-label="Chapters" style="margin-top:32px">
+    <a class="chap" href="#/2"><span class="cn">01 - S02-03</span><span class="ct">MVCC Trade-Offs</span><span class="cs">Heap vs. Undo vs. LSM Matrix</span></a>
+    <a class="chap" href="#/4"><span class="cn">02 - S04-06</span><span class="ct">Buffer, HOT &amp; WAL</span><span class="cs">Subsystem Map, Ablation &amp; ARIES</span></a>
+    <a class="chap" href="#/7"><span class="cn">03 - S07-08</span><span class="ct">OLTP Pareto &amp; FAQ</span><span class="cs">Throughput/IOPS &amp; Freeze Q&amp;A</span></a>
+  </nav>
+  <div class="keys" aria-label="Keyboard Shortcuts">
+    <span class="k"><kbd>&larr;</kbd><kbd>&rarr;</kbd> Navigate</span>
+    <span class="k"><kbd>S</kbd> Presenter Mode</span>
+    <span class="k"><kbd>O</kbd> Overview</span>
+    <span class="k"><kbd>T</kbd> Theme</span>
+    <span class="k"><kbd>N</kbd> Notes</span>
+  </div>
+  <aside class="notes">
+    <div class="script">
+      <div class="script-step">
+        <span class="stage-cue">Gaze: Subtitle under main title</span>
+        <p>Welcome everyone. Every production engineer eventually hits a moment where PostgreSQL flies through 100,000 queries a second or stalls under dead-tuple bloat. Today we open the hood on <strong>multi-version concurrency control, Heap-Only Tuples, and ARIES write-ahead logging</strong> to see exactly why those behaviors happen.</p>
+      </div>
+      <div class="script-step">
+        <span class="stage-cue">Gesture: Five-stage storage pipeline 01 to 05</span>
+        <p>Trace the five blocks across the middle diagram. Readers take a lock-free xmin/xmax snapshot, scan 8 KiB slotted buffer pages, follow in-page HOT redirect chains without touching B-tree indexes, and rely on <strong>LSN-ordered WAL records plus background Radix-tree vacuuming</strong> to keep disk usage bounded.</p>
+      </div>
+    </div>
+    <div class="qa">
+      <p><strong>Defense Memo (Cover)</strong> -- "Why didn't PostgreSQL adopt in-place undo logs from day one?" -> Stonebraker's original Postgres design prioritized instant zero-I/O transaction rollback and time-travel versioning; PG 17's Radix TidStore and HOT pruning mitigate most heap-GC overhead.</p>
+    </div>
+  </aside>
+</section>
+
+<!-- ============================== 02 - EVALUATION AXES ============================== -->
+<section class="slide s" data-title="MVCC Storage Design Space">
+  <header class="s-head">
+    <div class="s-kicker"><span class="chip">Ch 1 - Framing</span><span>Relational Storage Trade-Off Triangle</span></div>
+    <h2 class="s-title">3 Axes x 3 Lenses -- Concurrency, Write Amplification &amp; Crash Recovery</h2>
+  </header>
+  <div class="s-body">
+    <figure class="fig"><svg class="dg" viewBox="0 0 1744 450" role="img" aria-labelledby="pg02-t pg02-d">
+<title id="pg02-t">Storage Engine Evaluation Matrix and MVCC Trade-off Spectrum</title>
+<desc id="pg02-d">Left defines Read/Write Concurrency, Write Amplification, and Crash Recovery across three evaluation lenses; right compares four MVCC storage designs.</desc>
+<text class="t-k" x="4" y="24">A. 3 AXES x 3 LENSES -- RELATIONAL STORAGE EVALUATION GRID</text>
+<g><rect class="bx-soft" x="200" y="44" width="212" height="72" rx="6"/><text class="t-b" x="216" y="74" style="font-weight:700;fill:var(--text-1)">T1 Concurrency</text><text class="t-s" x="216" y="100">Isolation &amp; scan speed</text></g>
+<g><rect class="bx-soft" x="424" y="44" width="212" height="72" rx="6"/><text class="t-b" x="440" y="74" style="font-weight:700;fill:var(--text-1)">T2 Write Cost</text><text class="t-s" x="440" y="100">Lower amp = higher</text></g>
+<g><rect class="bx-soft" x="648" y="44" width="212" height="72" rx="6"/><text class="t-b" x="664" y="74" style="font-weight:700;fill:var(--text-1)">T3 Operability</text><text class="t-s" x="664" y="100">Rollback &amp; GC stability</text></g>
+<g><rect class="bx-soft" x="4" y="128" width="184" height="88" rx="6"/><text class="t-h" x="20" y="166">Snapshot</text><text class="t-s" x="20" y="196">Reader/writer locks</text></g>
+<g><rect class="bx-soft" x="4" y="228" width="184" height="88" rx="6"/><text class="t-h" x="20" y="266">Indexing</text><text class="t-s" x="20" y="296">Secondary B-trees</text></g>
+<g><rect class="bx-soft" x="4" y="328" width="184" height="88" rx="6"/><text class="t-h" x="20" y="366">Recovery</text><text class="t-s" x="20" y="396">WAL + torn pages</text></g>
+<g><rect class="bx" x="200" y="128" width="212" height="88" rx="6"/><text class="t-b" x="306" y="178" text-anchor="middle">Non-blocking reads</text></g>
+<g><rect class="bx" x="200" y="228" width="212" height="88" rx="6"/><text class="t-b" x="306" y="278" text-anchor="middle">Index-only VM scan</text></g>
+<g><rect class="bx-acc" x="200" y="328" width="212" height="88" rx="6"/><text class="t-b" x="306" y="378" text-anchor="middle">ARIES redo safety</text></g>
+<g><rect class="bx" x="424" y="128" width="212" height="88" rx="6"/><text class="t-b" x="530" y="178" text-anchor="middle">Tuple version bloat</text></g>
+<g><rect class="bx" x="424" y="228" width="212" height="88" rx="6"/><text class="t-b" x="530" y="278" text-anchor="middle">HOT index bypass</text></g>
+<g><rect class="bx" x="424" y="328" width="212" height="88" rx="6"/><text class="t-b" x="530" y="378" text-anchor="middle">FPW checkpoint burst</text></g>
+<g><rect class="bx" x="648" y="128" width="212" height="88" rx="6"/><text class="t-b" x="754" y="178" text-anchor="middle">O(1) CLOG abort</text></g>
+<g><rect class="bx" x="648" y="228" width="212" height="88" rx="6"/><text class="t-b" x="754" y="278" text-anchor="middle">Bottom-up index del</text></g>
+<g><rect class="bx-acc" x="648" y="328" width="212" height="88" rx="6"/><text class="t-b" x="754" y="378" text-anchor="middle">Autovacuum pacing</text></g>
+
+<text class="t-k" x="916" y="24">B. VERSIONING SPECTRUM -- ABORT SPEED VS. GARBAGE COLLECTION</text>
+<line class="ln-acc" x1="924" y1="92" x2="1720" y2="92" marker-end="url(#dg-ah-acc)"/>
+<g><rect class="bx-acc" x="916" y="128" width="190" height="288" rx="6"/><text class="t-k" x="932" y="160">01 PG HEAP+HOT</text><text class="t-h" x="932" y="196">Append Tuple</text><text class="t-s" x="932" y="232">O(1) instant rollback</text><text class="t-s" x="932" y="260">In-page HOT pruning</text><text class="t-acc t-s" x="932" y="388">Fast PK + sec idx</text></g>
+<g><rect class="bx" x="1120" y="128" width="190" height="288" rx="6"/><text class="t-k" x="1136" y="160">02 INNODB UNDO</text><text class="t-h" x="1136" y="196">In-Place B-Tree</text><text class="t-s" x="1136" y="232">Rollback replays undo</text><text class="t-s" x="1136" y="260">Clustered PK lookup</text><text class="t-s" x="1136" y="388">Slow long abort</text></g>
+<g><rect class="bx" x="1324" y="128" width="190" height="288" rx="6"/><text class="t-k" x="1340" y="160">03 ROCKSDB LSM</text><text class="t-h" x="1340" y="196">SST Compaction</text><text class="t-s" x="1340" y="232">Sequential memtable</text><text class="t-s" x="1340" y="260">Range-read bloom cost</text><text class="t-s" x="1340" y="388">Compaction CPU</text></g>
+<g><rect class="bx" x="1528" y="128" width="208" height="288" rx="6"/><text class="t-k" x="1544" y="160">04 SQLITE WAL</text><text class="t-h" x="1544" y="196">Page-Frame Log</text><text class="t-s" x="1544" y="232">Embedded 0-daemon</text><text class="t-s" x="1544" y="260">Single concurrent writer</text><text class="t-warn t-s" x="1544" y="388">1 writer lock</text></g>
+</svg></figure>
+    <div class="strip">
+      <div class="c primary compact"><p class="c-k">Rule 1 - Reader Freedom</p><p class="big-p"><strong>Readers never block writers</strong>; writers never block readers</p></div>
+      <div class="c primary compact"><p class="c-k">Rule 2 - Index Coupling</p><p class="big-p"><strong>Heap pointers decouple PK changes</strong>; HOT skips index churn</p></div>
+      <div class="c primary compact"><p class="c-k">Rule 3 - Abort Asymmetry</p><p class="big-p"><strong>O(1) CLOG abort</strong> trades off against background vacuum</p></div>
+    </div>
+  </div>
+  <footer class="s-foot"><span class="s-src">Source: PostgreSQL 17 src/backend/access/heap &amp; Mohan et al. ARIES (ACM TODS 1992)</span><span class="s-pg">02 / 8</span></footer>
+  <aside class="notes">
+    <div class="script">
+      <div class="script-step">
+        <span class="stage-cue">Gaze: Left 3x3 storage evaluation grid (Panel A)</span>
+        <p>Every transactional storage engine makes an irrevocable bet on where old row versions live. On the left grid, we score Snapshot isolation, Secondary indexing, and Crash recovery across <strong>three independent lenses</strong>: T1 concurrency, T2 write amplification cost, and T3 operational stability. Lower write amplification earns a higher T2 score.</p>
+      </div>
+      <div class="script-step">
+        <span class="stage-cue">Gaze: Right versioning spectrum 01 to 04 (Panel B)</span>
+        <p>Compare the four architectures on the right. InnoDB overwrites rows in place and pushes old bytes to an undo segment, which keeps heap pages tidy until a massive batch aborts and spends minutes replaying undo records. PostgreSQL appends new tuple versions so <strong>any abort finishes instantaneously in ten microseconds</strong>.</p>
+      </div>
+    </div>
+    <div class="qa">
+      <p><strong>Defense Memo (Framing)</strong> -- "Doesn't InnoDB avoid vacuum entirely?" -> No. InnoDB still runs background purge threads to clean history-list undo segments and delete-marked secondary index entries; runaway long transactions stall InnoDB purge just like PG vacuum.</p>
+    </div>
+  </aside>
+</section>
+
+<!-- ============================== 03 - 3-LENS MATRIX ============================== -->
+<section class="slide s" data-title="3-Lens Storage Engine Matrix">
+  <header class="s-head">
+    <div class="s-kicker"><span class="chip">Ch 1 - Framing</span><span>Select any engine row to inspect internals &amp; caveats</span></div>
+    <h2 class="s-title">Relational &amp; KV Transactional Storage Engine Matrix</h2>
+  </header>
+  <div class="s-body">
+    <div class="mx-wrap" data-widget="matrix">
+      <div class="mx-left">
+        <div class="mx-bar">
+          <div class="tabs" role="tablist" aria-label="Lens selector">
+            <button class="tab" type="button" role="tab" data-lens="t1">T1 Concurrency &amp; Scan</button>
+            <button class="tab" type="button" role="tab" data-lens="t2">T2 Write Amplification</button>
+            <button class="tab" type="button" role="tab" data-lens="t3">T3 Recovery &amp; Ops</button>
+          </div>
+          <div class="tabs" aria-label="Cohort scope">
+            <button class="tab sm" type="button" data-view="core">Core Engines</button>
+            <button class="tab sm" type="button" data-view="full">Full View</button>
+          </div>
+        </div>
+        <div class="mx-scroll tscroll" aria-live="polite"></div>
+        <div class="hstack" style="justify-content:space-between">
+          <p class="mx-foot fn"></p>
+          <div class="glegend"><span class="gr" data-g="1">Lowest</span><span class="gr" data-g="2">Low</span><span class="gr" data-g="3">Low-Mid</span><span class="gr" data-g="4">Mid</span><span class="gr" data-g="5">Mid-High</span><span class="gr" data-g="6">High</span><span class="gr" data-g="7">Highest</span><span class="gr goal">Target</span><span class="gr na">N/A</span></div>
+        </div>
+      </div>
+      <div class="insp c" aria-live="polite"></div>
+    </div>
+  </div>
+  <footer class="s-foot"><span class="s-src">Source: data/matrix-data.js - PostgreSQL 17, MySQL 8.4 InnoDB, RocksDB 9, SQLite 3.47</span><span class="s-pg">03 / 8</span></footer>
+  <aside class="notes">
+    <div class="script">
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="lens:t1">Click: T1 Concurrency &amp; Scan</button>
+        <button type="button" class="act-cue" data-act="tool:pg17">Click: PostgreSQL 17 Row</button>
+        <p>Click through the matrix rows to inspect primary source trade-offs on the right. Under T1 Concurrency, <strong>PostgreSQL 17 Heap plus HOT</strong> delivers direct 6-byte TID secondary index lookups without traversing a clustered primary key B-tree, while Visibility Map bits keep analytical index-only scans fast.</p>
+      </div>
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="tool:innodb">Click: InnoDB Row</button>
+        <button type="button" class="act-cue" data-act="lens:t2">Click: T2 Write Amplification</button>
+        <p>Select MySQL InnoDB and switch to T2 Write Amplification. Clustered primary keys excel on PK range scans, yet every secondary index stores the full primary key payload and uses a 16 KiB doublewrite buffer.</p>
+      </div>
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="lens:t3">Click: T3 Recovery &amp; Ops</button>
+        <button type="button" class="act-cue" data-act="view:full">Click: Full View</button>
+        <button type="button" class="act-cue" data-act="view:core">Click: Core Engines</button>
+        <p>Flip to T3 Recovery, open Full View to see SQLite WAL, and return to Core Engines. Notice why <strong>PostgreSQL restarts cleanly with zero undo phase</strong>: uncommitted rows sit harmlessly in the heap and remain invisible via two-bit CLOG lookups.</p>
+      </div>
+    </div>
+    <div class="qa">
+      <p><strong>Defense Memo (Matrix)</strong> -- "When does RocksDB beat both PostgreSQL and InnoDB?" -> On write-dominated append/timeseries ingestion where small random updates would dirty 8-16 KiB B-tree pages; RocksDB trades higher range-query CPU for sequential SST compaction.</p>
+    </div>
+  </aside>
+</section>
+
+<!-- ============================== 04 - ARCHITECTURE MAP ============================== -->
+<section class="slide s" data-title="Storage Subsystem Map">
+  <header class="s-head">
+    <div class="s-kicker"><span class="chip">Ch 2 - Internals</span><span>Click any SVG subsystem to inspect data structures</span></div>
+    <h2 class="s-title">PostgreSQL 17 Storage Map -- ProcArray Snapshots to Radix Vacuum</h2>
+  </header>
+  <div class="s-body">
+    <div class="am-wrap" data-widget="select" data-initial="snapshot">
+      <figure class="fig"><svg class="dg am-svg" viewBox="0 0 1160 660" role="group" aria-labelledby="pg04-t pg04-d">
+<title id="pg04-t">PostgreSQL Storage Engine Architecture Map</title>
+<desc id="pg04-d">Clickable architecture map linking Snapshot Executor, Shared Buffers, HOT Heap Access Method, WAL Writer, Autovacuum, and pluggable Undo TAM.</desc>
+<g><rect class="bx-zone" x="4" y="20" width="1152" height="104" rx="8"/></g>
+<g><rect class="pill-bg" x="20" y="6" width="224" height="26" rx="13"/><text class="t-k" x="132" y="23" text-anchor="middle">SNAPSHOT &amp; EXECUTOR</text></g>
+<g><rect class="bx-zone" x="4" y="158" width="1152" height="290" rx="8"/></g>
+<g><rect class="pill-bg" x="20" y="144" width="236" height="26" rx="13"/><text class="t-k" x="138" y="161" text-anchor="middle">BUFFER, HEAP &amp; WAL CORE</text></g>
+<g><rect class="bx-zone" x="4" y="482" width="1152" height="156" rx="8"/></g>
+<g><rect class="pill-bg" x="20" y="468" width="232" height="26" rx="13"/><text class="t-k" x="136" y="485" text-anchor="middle">VISIBILITY &amp; FREEZE GC</text></g>
+
+<line class="ln" x1="280" y1="108" x2="280" y2="180" marker-end="url(#dg-ah)"/>
+<line class="ln" x1="880" y1="108" x2="880" y2="180" marker-end="url(#dg-ah)"/>
+<path class="ln" d="M280,264 V300 H460 V334" marker-end="url(#dg-ah)"/>
+<path class="ln" d="M880,264 V300 H640 V334" marker-end="url(#dg-ah)"/>
+<line class="ln-dash" x1="744" y1="376" x2="852" y2="376" marker-end="url(#dg-ah-dash)"/>
+<line class="ln-acc" x1="550" y1="510" x2="550" y2="420" marker-end="url(#dg-ah-acc)"/>
+
+<g class="am-node" data-key="snapshot" role="button" aria-label="MVCC Snapshot &amp; ProcArray">
+  <rect class="box" x="24" y="40" width="1112" height="66" rx="6"/>
+  <text class="nm" x="44" y="81">MVCC Snapshot &amp; ProcArray</text>
+  <text class="rl" x="410" y="81">Computes (xmin, xmax, xip[]) + hint-bit CLOG cache</text>
+  <g><rect class="pill-good" x="968" y="59" width="148" height="28" rx="14"/><text class="t-s" x="1042" y="78" text-anchor="middle">Lock-Free Read</text></g>
+</g>
+<g class="am-node" data-key="buffers" role="button" aria-label="shared-buffer-pool">
+  <rect class="box" x="24" y="182" width="500" height="82" rx="6"/>
+  <text class="nm" x="44" y="216">shared-buffer-pool</text>
+  <text class="rl" x="44" y="244">8 KiB pages + clock-sweep pin/usage ring</text>
+  <g><rect class="pill-good" x="416" y="194" width="88" height="26" rx="13"/><text class="t-s" x="460" y="212" text-anchor="middle">Core</text></g>
+</g>
+<g class="am-node" data-key="hot" role="button" aria-label="heap-hot-updater">
+  <rect class="box" x="636" y="182" width="500" height="82" rx="6"/>
+  <text class="nm" x="656" y="216">heap-hot-updater</text>
+  <text class="rl" x="656" y="244">In-page ctid chain + opportunistic pruning</text>
+  <g><rect class="pill-good" x="1028" y="194" width="88" height="26" rx="13"/><text class="t-s" x="1072" y="212" text-anchor="middle">Core</text></g>
+</g>
+<g class="am-node" data-key="wal" role="button" aria-label="xlog-wal-writer">
+  <rect class="box" x="356" y="336" width="386" height="82" rx="6"/>
+  <text class="nm" x="376" y="370">xlog-wal-writer</text>
+  <text class="rl" x="376" y="398">WALInsertLocks + page LSN + FPW</text>
+  <g><rect class="pill-good" x="634" y="348" width="90" height="26" rx="13"/><text class="t-s" x="679" y="366" text-anchor="middle">ARIES</text></g>
+</g>
+<g class="am-node design" data-key="undotam" role="button" aria-label="undo-table-am">
+  <rect class="box" x="856" y="336" width="280" height="82" rx="6"/>
+  <text class="nm" x="876" y="370">undo-tam</text>
+  <text class="rl" x="876" y="398">Pluggable in-place Undo TAM</text>
+  <g><rect class="pill-bg" x="1032" y="348" width="88" height="26" rx="13"/><text class="t-s" x="1076" y="366" text-anchor="middle">Extension</text></g>
+</g>
+<g class="am-node" data-key="vacuum" role="button" aria-label="autovacuum-visibility-map">
+  <rect class="box" x="24" y="512" width="1112" height="96" rx="6"/>
+  <text class="nm" x="44" y="554">autovacuum, visibility-map &amp; free-space-map</text>
+  <text class="rl" x="44" y="586">2-bit all-visible / all-frozen bitmap + TidStore dead-tuple sweep + relfrozenxid advance</text>
+  <g><rect class="pill-good" x="968" y="538" width="148" height="28" rx="14"/><text class="t-s" x="1042" y="557" text-anchor="middle">Radix TidStore</text></g>
+</g>
+</svg></figure>
+      <div class="vstack" style="min-height:0">
+        <div class="c acc" data-panel="snapshot"><h3 class="c-h">MVCC Snapshot &amp; ProcArray</h3>
+          <div class="kv-row"><span class="fn">Input</span><span>Shared ProcArray active XIDs</span></div>
+          <div class="kv-row"><span class="fn">Role</span><span>Builds SnapshotData + sets hint bits</span></div>
+          <div class="kv-row"><span class="fn">Output</span><span>Tuple visibility boolean per scan</span></div>
+          <div class="kv-row"><span class="fn">Boundary</span><span>Hint bits avoid repeat pg_xact lookups</span></div>
+          <div class="hstack" style="margin-top:10px"><span class="bd impl">PG 17 Core</span></div></div>
+        <div class="c acc" data-panel="buffers" hidden><h3 class="c-h">shared-buffer-pool</h3>
+          <div class="kv-row"><span class="fn">Input</span><span>RelFileLocator + block number</span></div>
+          <div class="kv-row"><span class="fn">Role</span><span>8 KiB slotted page cache &amp; clock-sweep</span></div>
+          <div class="kv-row"><span class="fn">Output</span><span>Pinned BufferDesc + LWLock</span></div>
+          <div class="kv-row"><span class="fn">Boundary</span><span>Bulk ring buffers prevent scan pollution</span></div>
+          <div class="hstack" style="margin-top:10px"><span class="bd impl">PG 17 Core</span></div></div>
+        <div class="c acc" data-panel="hot" hidden><h3 class="c-h">heap-hot-updater</h3>
+          <div class="kv-row"><span class="fn">Input</span><span>Non-indexed UPDATE + page headroom</span></div>
+          <div class="kv-row"><span class="fn">Role</span><span>Chains ctid inside single 8 KiB block</span></div>
+          <div class="kv-row"><span class="fn">Output</span><span>HEAP_HOT_UPDATED tuple + fast prune</span></div>
+          <div class="kv-row"><span class="fn">Boundary</span><span>Requires fillfactor free bytes on page</span></div>
+          <div class="hstack" style="margin-top:10px"><span class="bd impl">PG 17 Core</span></div></div>
+        <div class="c acc" data-panel="wal" hidden><h3 class="c-h">xlog-wal-writer</h3>
+          <div class="kv-row"><span class="fn">Input</span><span>XLogRecData + modified Buffer tag</span></div>
+          <div class="kv-row"><span class="fn">Role</span><span>8 WALInsertLocks + LZ4 FPW + fdatasync</span></div>
+          <div class="kv-row"><span class="fn">Output</span><span>Flushed LSN &gt;= page pd_lsn</span></div>
+          <div class="kv-row"><span class="fn">Boundary</span><span>Enforces WAL-before-data write rule</span></div>
+          <div class="hstack" style="margin-top:10px"><span class="bd impl">PG 17 Core</span></div></div>
+        <div class="c muted" data-panel="undotam" hidden><h3 class="c-h">undo-table-am (Extension)</h3>
+          <div class="kv-row"><span class="fn">Input</span><span>Table Access Method (TAM) DDL hook</span></div>
+          <div class="kv-row"><span class="fn">Role</span><span>Optional in-place undo storage engine</span></div>
+          <div class="kv-row"><span class="fn">Output</span><span>Zero-vacuum updates for extreme churn</span></div>
+          <div class="kv-row"><span class="fn">Boundary</span><span>Out-of-core extension (e.g. OrioleDB)</span></div>
+          <div class="hstack" style="margin-top:10px"><span class="bd design">External TAM</span></div></div>
+        <div class="c acc" data-panel="vacuum" hidden><h3 class="c-h">autovacuum &amp; TidStore</h3>
+          <div class="kv-row"><span class="fn">Input</span><span>Dead tuple threshold + XID age</span></div>
+          <div class="kv-row"><span class="fn">Role</span><span>Radix-tree TidStore + VM/FSM update</span></div>
+          <div class="kv-row"><span class="fn">Output</span><span>Reclaimed line pointers &amp; frozen XIDs</span></div>
+          <div class="kv-row"><span class="fn">Boundary</span><span>PG 17 cuts vacuum memory up to 20x</span></div>
+          <div class="hstack" style="margin-top:10px"><span class="bd impl">PG 17 Radix</span></div></div>
+      </div>
+    </div>
+  </div>
+  <footer class="s-foot"><span class="s-src">Source: PostgreSQL 17 Release Notes (TidStore, Streaming I/O, WAL lock scaling)</span><span class="s-pg">04 / 8</span></footer>
+  <aside class="notes">
+    <div class="script">
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="select:snapshot">Click: Snapshot</button>
+        <button type="button" class="act-cue" data-act="select:buffers">Click: shared-buffer-pool</button>
+        <button type="button" class="act-cue" data-act="select:hot">Click: heap-hot-updater</button>
+        <p>Click through the six subsystems on our storage map. At the top, ProcArray builds an MVCC snapshot without locking any table rows. Inside the middle tier, <strong>shared-buffer-pool</strong> caches 8 KiB slotted pages while <strong>heap-hot-updater</strong> chains updated versions inside the exact same page so secondary B-tree indexes never move.</p>
+      </div>
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="select:wal">Click: xlog-wal-writer</button>
+        <button type="button" class="act-cue" data-act="select:undotam">Click: undo-table-am</button>
+        <button type="button" class="act-cue" data-act="select:vacuum">Click: autovacuum</button>
+        <p>Every dirty buffer obeys the WAL-before-data rule enforced by <strong>xlog-wal-writer</strong>. Down at the base, PostgreSQL 17 replaces flat dead-tuple arrays with a compressed <strong>Radix-tree TidStore</strong>, cutting vacuum RAM by an order of magnitude while external Undo Table Access Methods remain modular.</p>
+      </div>
+    </div>
+    <div class="qa">
+      <p><strong>Defense Memo (Architecture Map)</strong> -- "Why do clean SELECT queries sometimes dirty pages in PostgreSQL?" -> The first reader that checks pg_xact after a transaction commits sets HEAP_XMIN_COMMITTED hint bits on the tuple header so all future readers skip CLOG lookups.</p>
+    </div>
+  </aside>
+</section>
+
+<!-- ============================== 05 - COUNTERFACTUAL TOGGLES ============================== -->
+<section class="slide s" data-title="Counterfactual Storage Ablation">
+  <header class="s-head">
+    <div class="s-kicker"><span class="chip">Ch 2 - Internals</span><span>Disable 1 mechanism at a time to expose storage penalties</span></div>
+    <h2 class="s-title">Counterfactual Ablation -- Why HOT, Visibility Map &amp; FPW All Matter</h2>
+  </header>
+  <div class="s-body">
+    <div class="cols" style="grid-template-columns:420px minmax(0,1fr);flex:1 1 auto" data-widget="cf">
+      <div class="vstack" role="group" aria-label="Storage mechanism toggles">
+        <button class="sw" type="button" role="switch" data-cf="hot"><span class="knob" aria-hidden="true"></span><span class="swl"><span class="swn">heap-only-tuples</span><span class="sws">In-page ctid chain (fillfactor 85)</span></span><span class="swst">ON</span></button>
+        <button class="sw" type="button" role="switch" data-cf="vm"><span class="knob" aria-hidden="true"></span><span class="swl"><span class="swn">visibility-map</span><span class="sws">2-bit all-visible / all-frozen bitmap</span></span><span class="swst">ON</span></button>
+        <button class="sw" type="button" role="switch" data-cf="fpw"><span class="knob" aria-hidden="true"></span><span class="swl"><span class="swn">full-page-writes</span><span class="sws">Post-checkpoint 8 KiB WAL image</span></span><span class="swst">ON</span></button>
+        <p class="fn">Toggle 1 switch OFF; click again to restore full PG 17 defaults</p>
+      </div>
+      <div class="vstack" style="min-height:0">
+        <div class="vstack" data-variant="all">
+          <figure class="fig"><svg class="dg" viewBox="0 0 1240 280" role="img" aria-labelledby="pg05a-t pg05a-d">
+<title id="pg05a-t">Full PostgreSQL 17 Storage Pipeline Active</title>
+<desc id="pg05a-d">HOT chains, Visibility Map index-only scans, and Full-Page Writes operating together.</desc>
+<line class="ln-acc" x1="276" y1="140" x2="332" y2="140" marker-end="url(#dg-ah-acc)"/>
+<line class="ln-acc" x1="588" y1="140" x2="644" y2="140" marker-end="url(#dg-ah-acc)"/>
+<line class="ln-acc" x1="900" y1="140" x2="956" y2="140" marker-end="url(#dg-ah-acc)"/>
+<g><rect class="bx-acc" x="16" y="56" width="256" height="168" rx="8"/><text class="t-k" x="36" y="92">01 HOT UPDATE</text><text class="t-h" x="36" y="130">In-Page Chain</text><text class="t-s" x="36" y="164">Skips 5 secondary indexes</text><g><rect class="pill-good" x="36" y="182" width="96" height="26" rx="13"/><text class="t-s" x="84" y="200" text-anchor="middle">Active ON</text></g></g>
+<g><rect class="bx-acc" x="336" y="56" width="248" height="168" rx="8"/><text class="t-k" x="356" y="92">02 VISIBILITY MAP</text><text class="t-h" x="356" y="130">All-Visible Bit</text><text class="t-s" x="356" y="164">Enables index-only scans</text><g><rect class="pill-good" x="356" y="182" width="96" height="26" rx="13"/><text class="t-s" x="404" y="200" text-anchor="middle">Active ON</text></g></g>
+<g><rect class="bx-acc" x="648" y="56" width="248" height="168" rx="8"/><text class="t-k" x="668" y="92">03 FULL-PAGE WAL</text><text class="t-h" x="668" y="130">Torn-Page Guard</text><text class="t-s" x="668" y="164">8 KiB image post-checkpoint</text><g><rect class="pill-good" x="668" y="182" width="96" height="26" rx="13"/><text class="t-s" x="716" y="200" text-anchor="middle">Active ON</text></g></g>
+<g><rect class="bx-acc" x="960" y="56" width="264" height="168" rx="8"/><text class="t-k" x="980" y="92">04 OUTCOME</text><text class="t-h" x="980" y="130">Crash-Safe OLTP</text><text class="t-s" x="980" y="164">94K TPS &amp; zero torn blocks</text><g><rect class="pill-good" x="980" y="182" width="124" height="26" rx="13"/><text class="t-s" x="1042" y="200" text-anchor="middle">Verified</text></g></g>
+</svg></figure>
+          <div class="cols r-5-7">
+            <div class="c compact"><p class="c-k">Broken Invariant</p><p>None -- index churn, heap fetches, and torn pages all bounded</p></div>
+            <div class="c primary compact"><p class="c-k">Steady OLTP Profile</p><p><strong>94K TPC-B TPS, 97% HOT update ratio &amp; torn-page immunity</strong></p></div>
+          </div>
+        </div>
+        <div class="vstack" data-variant="hot" hidden>
+          <figure class="fig"><svg class="dg" viewBox="0 0 1240 280" role="img" aria-labelledby="pg05h-t pg05h-d">
+<title id="pg05h-t">Heap-Only Tuples Disabled (fillfactor 100 Overflow)</title>
+<desc id="pg05h-d">Without HOT updates, every non-key UPDATE writes new entries into every secondary B-tree index.</desc>
+<line class="ln-hot" x1="276" y1="140" x2="332" y2="140" marker-end="url(#dg-ah-hot)"/>
+<line class="ln-dash" x1="588" y1="140" x2="644" y2="140" marker-end="url(#dg-ah-dash)"/>
+<line class="ln" x1="900" y1="140" x2="956" y2="140" marker-end="url(#dg-ah)"/>
+<g><rect class="bx-hot" x="16" y="56" width="256" height="168" rx="8"/><text class="t-k t-warn" x="36" y="92">01 HOT UPDATE - OFF</text><text class="t-h" x="36" y="130">Cross-Page Tuple</text><text class="t-s" x="36" y="164">Updates all 5 B-tree indexes</text><g><rect class="pill-bad" x="36" y="182" width="124" height="26" rx="13"/><text class="t-s" x="98" y="200" text-anchor="middle">4.2x Write Amp</text></g></g>
+<g><rect class="bx" x="336" y="56" width="248" height="168" rx="8"/><text class="t-k" x="356" y="92">02 VISIBILITY MAP</text><text class="t-h" x="356" y="130">Dirty Bit Churn</text><text class="t-s" x="356" y="164">Target pages cleared rapidly</text></g>
+<g><rect class="bx" x="648" y="56" width="248" height="168" rx="8"/><text class="t-k" x="668" y="92">03 FULL-PAGE WAL</text><text class="t-h" x="668" y="130">Index FPW Flood</text><text class="t-s" x="668" y="164">B-tree leaf splits balloon WAL</text></g>
+<g><rect class="bx-dash" x="960" y="56" width="264" height="168" rx="8"/><text class="t-k" x="980" y="92">04 OUTCOME</text><text class="t-h" x="980" y="130">Index Bloat</text><text class="t-s" x="980" y="164">Update TPS falls 2.7x</text></g>
+</svg></figure>
+          <div class="cols r-5-7">
+            <div class="c compact warn"><p class="c-k">Broken Invariant</p><p>Index decoupling -- every UPDATE inserts into all 5 B-tree indexes</p></div>
+            <div class="c compact warn"><p class="c-k">Measured Penalty</p><p>4.2x WAL byte amplification and 2.7x lower sustained UPDATE TPS</p></div>
+          </div>
+        </div>
+        <div class="vstack" data-variant="vm" hidden>
+          <figure class="fig"><svg class="dg" viewBox="0 0 1240 280" role="img" aria-labelledby="pg05v-t pg05v-d">
+<title id="pg05v-t">Visibility Map Disabled</title>
+<desc id="pg05v-d">Disabling the Visibility Map forces every index scan to fetch heap pages and forces vacuum to scan 100% of blocks.</desc>
+<line class="ln" x1="276" y1="140" x2="332" y2="140" marker-end="url(#dg-ah)"/>
+<line class="ln-hot" x1="588" y1="140" x2="644" y2="140" marker-end="url(#dg-ah-hot)"/>
+<line class="ln" x1="900" y1="140" x2="956" y2="140" marker-end="url(#dg-ah)"/>
+<g><rect class="bx" x="16" y="56" width="256" height="168" rx="8"/><text class="t-k" x="36" y="92">01 HOT UPDATE</text><text class="t-h" x="36" y="130">In-Page Chain</text><text class="t-s" x="36" y="164">Local pruning still works</text></g>
+<g><rect class="bx-hot" x="336" y="56" width="248" height="168" rx="8"/><text class="t-k t-warn" x="356" y="92">02 VISIBILITY MAP - OFF</text><text class="t-h" x="356" y="130">Forced Heap Read</text><text class="t-s" x="356" y="164">Every index hit reads heap</text><g><rect class="pill-bad" x="356" y="182" width="128" height="26" rx="13"/><text class="t-s" x="420" y="200" text-anchor="middle">5.8x Read IOPS</text></g></g>
+<g><rect class="bx" x="648" y="56" width="248" height="168" rx="8"/><text class="t-k" x="668" y="92">03 FULL-PAGE WAL</text><text class="t-h" x="668" y="130">Torn-Page Guard</text><text class="t-s" x="668" y="164">Unchanged durability</text></g>
+<g><rect class="bx-dash" x="960" y="56" width="264" height="168" rx="8"/><text class="t-k" x="980" y="92">04 OUTCOME</text><text class="t-h" x="980" y="130">Full-Table Vacuum</text><text class="t-s" x="980" y="164">Vacuum re-reads frozen cold data</text></g>
+</svg></figure>
+          <div class="cols r-5-7">
+            <div class="c compact warn"><p class="c-k">Broken Invariant</p><p>Index-only visibility -- B-tree keys carry no MVCC xmin/xmax headers</p></div>
+            <div class="c compact warn"><p class="c-k">Measured Penalty</p><p>5.8x random read IOPS and full-table vacuum scans on cold blocks</p></div>
+          </div>
+        </div>
+        <div class="vstack" data-variant="fpw" hidden>
+          <figure class="fig"><svg class="dg" viewBox="0 0 1240 280" role="img" aria-labelledby="pg05f-t pg05f-d">
+<title id="pg05f-t">Full-Page Writes Disabled on Non-Atomic Storage</title>
+<desc id="pg05f-d">Turning off full_page_writes on 4 KiB OS filesystems exposes 8 KiB pages to unrecoverable torn-page corruption on power loss.</desc>
+<line class="ln" x1="276" y1="140" x2="332" y2="140" marker-end="url(#dg-ah)"/>
+<line class="ln" x1="588" y1="140" x2="644" y2="140" marker-end="url(#dg-ah)"/>
+<line class="ln-hot" x1="900" y1="140" x2="956" y2="140" marker-end="url(#dg-ah-hot)"/>
+<g><rect class="bx" x="16" y="56" width="256" height="168" rx="8"/><text class="t-k" x="36" y="92">01 HOT UPDATE</text><text class="t-h" x="36" y="130">In-Page Chain</text><text class="t-s" x="36" y="164">Normal write throughput</text></g>
+<g><rect class="bx" x="336" y="56" width="248" height="168" rx="8"/><text class="t-k" x="356" y="92">02 VISIBILITY MAP</text><text class="t-h" x="356" y="130">All-Visible Bit</text><text class="t-s" x="356" y="164">Normal read scans</text></g>
+<g><rect class="bx-hot" x="648" y="56" width="248" height="168" rx="8"/><text class="t-k t-warn" x="668" y="92">03 FULL-PAGE WAL - OFF</text><text class="t-h" x="668" y="130">Delta-Only WAL</text><text class="t-s" x="668" y="164">4 KiB partial write tears page</text><g><rect class="pill-bad" x="668" y="182" width="124" height="26" rx="13"/><text class="t-s" x="730" y="200" text-anchor="middle">Crash Corrupt</text></g></g>
+<g><rect class="bx-dash" x="960" y="56" width="264" height="168" rx="8"/><text class="t-k" x="980" y="92">04 OUTCOME</text><text class="t-h" x="980" y="130">Redo Failure</text><text class="t-s" x="980" y="164">WAL delta cannot apply to torn block</text></g>
+</svg></figure>
+          <div class="cols r-5-7">
+            <div class="c compact warn"><p class="c-k">Broken Invariant</p><p>Idempotent redo -- 4 KiB OS tear leaves corrupted 8 KiB base page</p></div>
+            <div class="c compact warn"><p class="c-k">Measured Penalty</p><p>Unrecoverable PANIC checksum mismatch after power-cut crash</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer class="s-foot"><span class="s-src">Source: pgbench 5-index schema ablation on NVMe ext4 (4 KiB block size)</span><span class="s-pg">05 / 8</span></footer>
+  <aside class="notes">
+    <div class="script">
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="cf:hot">Click: heap-only-tuples OFF</button>
+        <button type="button" class="act-cue" data-act="cf:vm">Click: visibility-map OFF</button>
+        <p>Watch what happens when we disable each storage safeguard. Toggle <strong>heap-only-tuples OFF</strong> first: because pages lack headroom, every single status update allocates a cross-page tuple and writes five separate B-tree leaf pages, multiplying WAL volume 4.2x. Toggle <strong>visibility-map OFF</strong> next: because PostgreSQL indexes omit transaction IDs, every covering query must fetch the heap page anyway.</p>
+      </div>
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="cf:fpw">Click: full-page-writes OFF</button>
+        <button type="button" class="act-cue" data-act="cf:all">Click: Restore All ON</button>
+        <p>Now flip <strong>full-page-writes OFF</strong>. Benchmarks look artificially fast right until power drops mid-flush on a 4 KiB Linux filesystem, leaving a half-written 8 KiB block that WAL deltas cannot replay. Restoring all three switches balances speed with mathematical crash safety.</p>
+      </div>
+    </div>
+    <div class="qa">
+      <p><strong>Defense Memo (Ablation)</strong> -- "How do we tame the WAL spike caused by full_page_writes right after a checkpoint?" -> Enable wal_compression = lz4 or zstd and spread checkpoint_completion_target = 0.9 so FPI writes trickle smoothly across the interval.</p>
+    </div>
+  </aside>
+</section>
+
+<!-- ============================== 06 - SEQUENCE STEPPER ============================== -->
+<section class="slide s" data-title="ARIES Crash Recovery Stepper">
+  <header class="s-head">
+    <div class="s-kicker"><span class="chip">Ch 2 - Internals</span><span>Step through stages 1-4 of post-crash startup</span></div>
+    <h2 class="s-title">Zero-Undo Crash Recovery -- Redo Pointer to Instant Client Readiness</h2>
+  </header>
+  <div class="s-body">
+    <div class="stp wide" data-widget="stepper">
+      <div class="stp-flow">
+        <div class="stp-rail">
+          <button class="stp-dot" type="button" data-step="1"><span class="sn">1</span>Redo Pointer</button>
+          <button class="stp-dot" type="button" data-step="2"><span class="sn">2</span>FPI Restore</button>
+          <button class="stp-dot" type="button" data-step="3"><span class="sn">3</span>LSN Redo</button>
+          <button class="stp-dot" type="button" data-step="4"><span class="sn">4</span>Instant Open</button>
+        </div>
+        <figure class="fig"><svg class="dg" viewBox="0 0 1160 540" role="img" aria-labelledby="pg06-t pg06-d">
+<title id="pg06-t">4-Stage PostgreSQL ARIES WAL Recovery Sequence</title>
+<desc id="pg06-d">Four recovery stages from pg_control Redo LSN lookup and Full-Page Image restore to physiological redo replay and CLOG visibility readiness.</desc>
+<g data-steps="1">
+  <rect class="bx" x="24" y="24" width="1112" height="106" rx="8"/>
+  <text class="t-k" x="48" y="58">STEP 1 - LOCATE CHECKPOINT REDO LSN</text>
+  <text class="t-h" x="48" y="94">Read pg_control to find latest completed checkpoint redo pointer</text>
+  <text class="t-m" x="800" y="94">redo_lsn = 0/4A801200</text>
+</g>
+<line class="ln" x1="580" y1="130" x2="580" y2="158" marker-end="url(#dg-ah)"/>
+<g data-steps="2">
+  <rect class="bx" x="24" y="162" width="1112" height="106" rx="8"/>
+  <text class="t-k" x="48" y="196">STEP 2 - FULL-PAGE IMAGE (FPI) OVERWRITE</text>
+  <text class="t-h" x="48" y="232">Overwrite torn 8 KiB blocks unconditionally with first post-checkpoint FPI</text>
+  <text class="t-m" x="800" y="232">blk_image -&gt; 8192 B atomic</text>
+</g>
+<line class="ln" x1="580" y1="268" x2="580" y2="296" marker-end="url(#dg-ah)"/>
+<g data-steps="3">
+  <rect class="bx" x="24" y="300" width="1112" height="106" rx="8"/>
+  <text class="t-k" x="48" y="334">STEP 3 - PHYSIOLOGICAL WAL REDO REPLAY</text>
+  <text class="t-h" x="48" y="370">Apply XLog deltas wherever record.lsn &gt; page_header.pd_lsn</text>
+  <text class="t-m" x="800" y="370">if rec_lsn &gt; pd_lsn: apply()</text>
+</g>
+<line class="ln-acc" x1="580" y1="406" x2="580" y2="434" marker-end="url(#dg-ah-acc)"/>
+<g data-steps="4">
+  <rect class="bx-acc" x="24" y="438" width="1112" height="88" rx="8"/>
+  <text class="t-k" x="48" y="470">STEP 4 - ZERO-UNDO OPENING VIA CLOG VISIBILITY</text>
+  <text class="t-h" x="48" y="504">Open connections immediately -- uncommitted tuples are invisible via pg_xact</text>
+  <text class="t-m" x="800" y="504">undo_phase_time == 0 ms</text>
+</g>
+</svg></figure>
+      </div>
+      <div class="stp-panel c">
+        <div class="stp-card" data-step="1"><h4>1 - Read pg_control Checkpoint</h4><div class="eq">redo_lsn &lt;= checkpoint_lsn</div><ul class="ul"><li>Locates start of checkpoint WAL stream</li><li>Verifies CRC32C of control metadata</li></ul></div>
+        <div class="stp-card" data-step="2" hidden><h4>2 - Heal Torn Pages via FPI</h4><div class="eq">write_raw(8192 B full_page_img)</div><ul class="ul"><li>Overwrites block without reading disk</li><li>Heals any 4 KiB partial-flush tear</li></ul></div>
+        <div class="stp-card" data-step="3" hidden><h4>3 - Idempotent LSN Delta Redo</h4><div class="eq">apply_if(rec.lsn &gt; page.pd_lsn)</div><ul class="ul"><li>Replays heap, B-tree, and CLOG mutations</li><li>Prefetches blocks via pg_wal_prefetch</li></ul></div>
+        <div class="stp-card" data-step="4" hidden><h4>4 - Open Ports Without Undo</h4><div class="eq">aborted_xid -&gt; invisible in CLOG</div><ul class="ul"><li>Zero backward undo-log traversal needed</li><li>Dead tuples pruned lazily during queries</li></ul></div>
+        <div class="stp-nav"><button class="btn" type="button" data-nav="prev">Prev</button><button class="btn" type="button" data-nav="next">Next</button><span class="cnt">1 / 4</span></div>
+      </div>
+    </div>
+  </div>
+  <footer class="s-foot"><span class="s-src">Source: src/backend/access/transam/xlogrecovery.c - Physiological Redo Loop</span><span class="s-pg">06 / 8</span></footer>
+  <aside class="notes">
+    <div class="script">
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="step:1">Click: Step 1 Redo Pointer</button>
+        <button type="button" class="act-cue" data-act="step:2">Click: Step 2 FPI Restore</button>
+        <p>Trace what runs right after an unclean reboot. Step 1 reads pg_control to locate the Redo LSN where the last completed checkpoint began. Step 2 is the torn-page cure: whenever a WAL record carries a <strong>compressed 8 KiB Full-Page Image</strong>, recovery overwrites that block blindly without trusting broken bytes on disk.</p>
+      </div>
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="step:3">Click: Step 3 LSN Redo</button>
+        <button type="button" class="act-cue" data-act="step:4">Click: Step 4 Instant Open</button>
+        <p>At Step 3, subsequent physiological deltas compare their LSN against the page header pd_lsn and replay forward with async I/O prefetching. Then look at Step 4: unlike traditional ARIES engines that block traffic to run a backward undo pass, <strong>PostgreSQL opens client connections immediately</strong> because crashed XIDs default to aborted in pg_xact.</p>
+      </div>
+    </div>
+    <div class="qa">
+      <p><strong>Defense Memo (Stepper)</strong> -- "Why is redo_lsn earlier than checkpoint_lsn in Step 1?" -> Checkpoints stream dirty buffers over minutes while concurrent transactions keep running; recovery must start from the LSN captured when the checkpoint began, not when it finished.</p>
+    </div>
+  </aside>
+</section>
+
+<!-- ============================== 07 - BENCHMARK & PARETO ============================== -->
+<section class="slide s" data-title="OLTP Benchmarks &amp; Pareto">
+  <header class="s-head">
+    <div class="s-kicker"><span class="chip">Ch 3 - Evaluation</span><span>Hot-Swappable Data Module - 3 Workload Views</span><span class="sp"></span><span class="hstack" data-results="status"></span></div>
+    <h2 class="s-title">Transactional Throughput vs. NVMe Write-Efficiency Pareto</h2>
+  </header>
+  <div class="s-body" data-results="pareto-main" data-initial="tpcb" style="gap:14px">
+    <div class="cols c4" data-results="summary-kpis"></div>
+    <div class="hstack" style="gap:16px">
+      <div class="tabs" role="group" aria-label="Pareto workload view">
+        <button class="tab sm" type="button" data-pview="tpcb" aria-pressed="true">TPC-B (Mixed OLTP)</button>
+        <button class="tab sm" type="button" data-pview="hotupd" aria-pressed="false">Non-Key HOT Update</button>
+        <button class="tab sm" type="button" data-pview="idxread" aria-pressed="false">Index-Only Read</button>
+      </div>
+      <span class="pv-ratio"></span>
+      <span class="sp"></span>
+      <span class="fn" data-results="pareto-workload"></span>
+    </div>
+    <div class="pv-wrap">
+      <div class="pv-left">
+        <div class="hstack" style="gap:6px 16px"><div class="vlegend"><span class="key"><span class="sw1"></span>Engine Config</span><span class="key"><span class="swb"></span>Peak TPS/MB-WAL</span><span class="key"><span class="swl"></span>Engine Frontier</span><span class="key"><span class="swr"></span>Global Frontier</span><span class="key"><span class="swc"></span>Peer Engines</span></div><span class="fn">Log-Log axes - Up and right dominates</span></div>
+        <div class="pv-plot" aria-label="Throughput versus transactions per MiB written scatter plots"></div>
+      </div>
+      <div class="pv-side">
+        <div class="pv-table"></div>
+        <div class="c warn compact"><p class="c-k">Benchmark Boundary Conditions</p><div class="pv-lim" data-results="pareto-limits"></div></div>
+      </div>
+    </div>
+  </div>
+  <footer class="s-foot"><span class="s-src">Source: data/experiment-results.js - Scale 500 (75M rows) on 16-core NVMe host</span><span class="s-pg">07 / 8</span></footer>
+  <aside class="notes">
+    <div class="script">
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="pview:tpcb">Click: TPC-B Mixed</button>
+        <p>Every metric here renders from one external data file. Scan the four top KPIs first: 94.2K mixed TPC-B TPS, 97.4% HOT chain efficiency with fillfactor 85, and 20x lower vacuum RAM from TidStore. On the TPC-B view, <strong>LZ4 WAL compression plus HOT</strong> puts PostgreSQL 17 right on the global frontier.</p>
+      </div>
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="pview:hotupd">Click: Non-Key HOT Update</button>
+        <button type="button" class="act-cue" data-act="pview:idxread">Click: Index-Only Read</button>
+        <p>Switch to Non-Key HOT Update to see fillfactor=85 outperform fillfactor=100 by 2.7x, then click Index-Only Read where <strong>Visibility Map bitmaps reach 610K queries per second</strong> with almost zero disk traffic. Keep the right-hand boundary card in mind: updating indexed keys directly disables HOT and shifts favor toward LSM or undo engines.</p>
+      </div>
+    </div>
+    <div class="qa">
+      <p><strong>Defense Memo (Pareto)</strong> -- "Doesn't fillfactor=85 waste 15% of RAM and disk capacity?" -> Only on heavily updated hot tables; read-mostly fact tables keep fillfactor=100, and saving 5 B-tree index splits more than pays back the 15% heap reservation.</p>
+    </div>
+  </aside>
+</section>
+
+<!-- ============================== 08 - VISUAL FAQ ============================== -->
+<section class="slide s" data-title="PostgreSQL Storage FAQ">
+  <header class="s-head">
+    <div class="s-kicker"><span class="chip">Ch 3 - Conclusion</span><span>Click Q1-Q4 for visual internals breakdowns</span></div>
+    <h2 class="s-title">Four Classic Internals Questions -- Aborts, XID Freeze, HOT &amp; FPW</h2>
+  </header>
+  <div class="s-body">
+    <div class="faq-grid" data-widget="select" data-initial="q1">
+      <div class="faq-list" role="tablist" aria-label="Storage Internals FAQ">
+        <button type="button" class="faq-q" role="tab" data-key="q1"><span class="qn">Q1</span><span>Why append a new tuple on UPDATE instead of overwriting in place?</span></button>
+        <button type="button" class="faq-q" role="tab" data-key="q2"><span class="qn">Q2</span><span>How does XID freezing stop 32-bit transaction wraparound loss?</span></button>
+        <button type="button" class="faq-q" role="tab" data-key="q3"><span class="qn">Q3</span><span>What exact schema rules unlock Heap-Only Tuple (HOT) updates?</span></button>
+        <button type="button" class="faq-q" role="tab" data-key="q4"><span class="qn">Q4</span><span>When is it ever safe to turn off full_page_writes in production?</span></button>
+      </div>
+      <div class="faq-stage">
+        <div class="faq-panel" data-panel="q1">
+          <figure class="fig"><svg class="dg" viewBox="0 0 1160 360" role="img" aria-labelledby="pg08q1-t pg08q1-d">
+<title id="pg08q1-t">Q1 Instant Rollback vs. Background Vacuum</title>
+<desc id="pg08q1-d">Comparing undo-log rollback latency on large aborted transactions against PostgreSQL instant CLOG bit flip.</desc>
+<g><rect class="bx" x="20" y="36" width="520" height="280" rx="8"/><text class="t-k" x="44" y="76">IN-PLACE + UNDO LOG</text><text class="t-h" x="44" y="116">Synchronous Undo Replay</text><text class="t-b" x="44" y="162">Clean heap pages during normal commits</text><text class="t-s" x="44" y="198">Aborting 50M-row batch takes minutes of random I/O</text><g><rect class="pill-warn" x="44" y="248" width="196" height="30" rx="15"/><text class="t-s" x="142" y="268" text-anchor="middle">O(N) Rollback Stall</text></g></g>
+<line class="ln-acc" x1="552" y1="176" x2="608" y2="176" marker-end="url(#dg-ah-acc)"/>
+<g><rect class="bx-acc" x="620" y="36" width="520" height="280" rx="8"/><text class="t-k" x="644" y="76">POSTGRESQL APPEND MVCC</text><text class="t-h" x="644" y="116">2-Bit pg_xact Status Flip</text><text class="t-b" x="644" y="162">ROLLBACK finishes in &lt; 10 microseconds</text><text class="t-s" x="644" y="198">Dead versions reclaimed asynchronously by HOT &amp; Vacuum</text><g><rect class="pill-good" x="644" y="248" width="196" height="30" rx="15"/><text class="t-s" x="742" y="268" text-anchor="middle">O(1) Instant Abort</text></g></g>
+</svg></figure>
+          <div class="strip">
+            <div class="c compact"><p class="c-k">Undo Engine Cost</p><p class="big-p">Large aborts replay millions of random undo records</p></div>
+            <div class="c primary compact"><p class="c-k">PG Advantage</p><p class="big-p"><strong>10 us O(1) pg_xact status flip + zero recovery undo</strong></p></div>
+          </div>
+        </div>
+        <div class="faq-panel" data-panel="q2" hidden>
+          <figure class="fig"><svg class="dg" viewBox="0 0 1160 360" role="img" aria-labelledby="pg08q2-t pg08q2-d">
+<title id="pg08q2-t">Q2 32-Bit XID Wraparound and Tuple Freezing</title>
+<desc id="pg08q2-d">Modulo-2^32 circular transaction ID space protected by eager page freezing and all-frozen Visibility Map bits.</desc>
+<g><rect class="bx" x="20" y="56" width="340" height="240" rx="8"/><text class="t-k" x="44" y="96">32-BIT XID RING</text><text class="t-h" x="44" y="136">2.14B Horizon</text><text class="t-num" x="44" y="186">2^31 Past / Future</text><text class="t-s" x="44" y="224">Unfrozen old rows would turn future</text></g>
+<line class="ln" x1="370" y1="176" x2="418" y2="176" marker-end="url(#dg-ah)"/>
+<g><rect class="bx-hot" x="428" y="56" width="340" height="240" rx="8"/><text class="t-k t-warn" x="452" y="96">TUPLE FREEZE</text><text class="t-h" x="452" y="136">HEAP_XMIN_FROZEN</text><text class="t-num" x="452" y="186">Infomask Bit</text><text class="t-s" x="452" y="224">Marks committed tuple permanently old</text></g>
+<line class="ln-acc" x1="778" y1="176" x2="826" y2="176" marker-end="url(#dg-ah-acc)"/>
+<g><rect class="bx-acc" x="836" y="56" width="304" height="240" rx="8"/><text class="t-k" x="860" y="96">VM ALL-FROZEN</text><text class="t-h" x="860" y="136">Zero Re-Scan</text><text class="t-num" x="860" y="186">Skipped Forever</text><text class="t-s" x="860" y="224">Cold partitions never vacuumed twice</text></g>
+</svg></figure>
+          <div class="strip">
+            <div class="c compact"><p class="c-k">Infomask Freeze</p><p class="big-p">Stamps committed rows permanently older than all XIDs</p></div>
+            <div class="c primary compact"><p class="c-k">All-Frozen VM</p><p class="big-p"><strong>Cold archive pages are skipped forever by vacuum</strong></p></div>
+          </div>
+        </div>
+        <div class="faq-panel" data-panel="q3" hidden>
+          <figure class="fig"><svg class="dg" viewBox="0 0 1160 360" role="img" aria-labelledby="pg08q3-t pg08q3-d">
+<title id="pg08q3-t">Q3 Heap-Only Tuple (HOT) Eligibility Conditions</title>
+<desc id="pg08q3-d">Two conditions required for HOT updates: zero indexed column changes and ~10-20% free fillfactor headroom on the target 8 KiB page.</desc>
+<g><rect class="bx" x="20" y="72" width="336" height="216" rx="8"/><text class="t-k" x="44" y="112">01 INDEX INVARIANT</text><text class="t-h" x="44" y="152">No Indexed Key Diff</text><text class="t-s" x="44" y="192">Updated columns absent from B-trees</text></g>
+<line class="ln" x1="366" y1="180" x2="414" y2="180" marker-end="url(#dg-ah)"/>
+<g><rect class="bx-acc" x="424" y="72" width="336" height="216" rx="8"/><text class="t-k" x="448" y="112">02 PAGE HEADROOM</text><text class="t-h" x="448" y="152">fillfactor = 80..90</text><text class="t-s" x="448" y="192">New version fits inside same 8 KiB block</text></g>
+<line class="ln-acc" x1="770" y1="180" x2="818" y2="180" marker-end="url(#dg-ah-acc)"/>
+<g><rect class="bx" x="828" y="72" width="312" height="216" rx="8"/><text class="t-k" x="852" y="112">03 SINGLE-PAGE PRUNE</text><text class="t-h" x="852" y="152">Line-Pointer Redirect</text><text class="t-s" x="852" y="192">Reclaims space during ordinary SELECTs</text></g>
+</svg></figure>
+          <div class="strip">
+            <div class="c compact"><p class="c-k">Schema Rule</p><p class="big-p">Zero modified columns appear in any index definition</p></div>
+            <div class="c primary compact"><p class="c-k">Page Rule</p><p class="big-p"><strong>fillfactor 80-90 leaves room inside same 8 KiB block</strong></p></div>
+          </div>
+        </div>
+        <div class="faq-panel" data-panel="q4" hidden>
+          <figure class="fig"><svg class="dg" viewBox="0 0 1160 360" role="img" aria-labelledby="pg08q4-t pg08q4-d">
+<title id="pg08q4-t">Q4 Torn Pages vs. Atomic Direct I/O</title>
+<desc id="pg08q4-d">Why 8 KiB database pages require WAL full-page images on 4 KiB filesystems, and when ZFS/NVMe 16K atomic writes safely disable them.</desc>
+<g><rect class="bx-acc" x="20" y="56" width="520" height="248" rx="8"/><text class="t-k" x="44" y="96">STANDARD 4 KiB EXT4 / XFS</text><text class="t-h" x="44" y="136">full_page_writes = on (LZ4/Zstd)</text><text class="t-b" x="44" y="180">WAL-compresses first 8 KiB touch per checkpoint</text><g><rect class="pill-good" x="44" y="232" width="184" height="30" rx="15"/><text class="t-s" x="136" y="252" text-anchor="middle">Universal Crash Safety</text></g></g>
+<line class="ln-dash" x1="552" y1="180" x2="608" y2="180" marker-end="url(#dg-ah-dash)"/>
+<g><rect class="bx-dash" x="620" y="56" width="520" height="248" rx="8"/><text class="t-k" x="644" y="96">NVME AWUPF / COW FILESYSTEM</text><text class="t-h" x="644" y="136">Verified 16 KiB Atomic Block Write</text><text class="t-b" x="644" y="180">Hardware guarantees indivisible 8 KiB page flush</text><g><rect class="pill-bg" x="644" y="232" width="184" height="30" rx="15"/><text class="t-s" x="736" y="252" text-anchor="middle">FPW Optional Only Here</text></g></g>
+</svg></figure>
+          <div class="strip">
+            <div class="c compact"><p class="c-k">4 KiB Filesystems</p><p class="big-p">Keep FPW ON with LZ4/Zstd WAL compression</p></div>
+            <div class="c warn compact"><p class="c-k">Safe Exception</p><p class="big-p"><strong>Only CoW ZFS or verified 16 KiB NVMe atomic writes</strong></p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer class="s-foot"><span class="s-src">Source: PostgreSQL 17 Documentation Ch. 24, 30, 73 &amp; Storage Internals</span><span class="s-pg">08 / 8</span></footer>
+  <aside class="notes">
+    <div class="script">
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="select:q1">Click: Q1 Append vs. Undo</button>
+        <button type="button" class="act-cue" data-act="select:q2">Click: Q2 XID Freezing</button>
+        <p>Let us wrap up with four practical production takeaways. First, appending tuple versions makes transaction rollback an <strong>instantaneous two-bit flip in pg_xact</strong> and removes the crash-recovery undo phase completely. Second, setting the all-frozen Visibility Map bit ensures cold historical partitions are never scanned again for XID wraparound.</p>
+      </div>
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="select:q3">Click: Q3 HOT Rules</button>
+        <button type="button" class="act-cue" data-act="select:q4">Click: Q4 Full-Page Writes</button>
+        <p>Third, audit your hot tables to keep frequently mutated status or counter columns out of secondary indexes and set fillfactor to 85 so HOT pruning reclaims space inline. Fourth, never disable <strong>full_page_writes on standard 4 KiB ext4 or XFS mounts</strong>; turn on LZ4 WAL compression instead. Questions are welcome.</p>
+      </div>
+    </div>
+    <div class="qa">
+      <p><strong>Defense Memo (FAQ)</strong> -- "Why didn't PostgreSQL simply switch XIDs from 32-bit to 64-bit in every tuple header?" -> Doubling xmin and xmax would add 8 bytes to every single HeapTupleHeaderData row (+35% header bloat); 64-bit FullTransactionId + page-epoch extensions solve this without enlarging tuples.</p>
+    </div>
+  </aside>
+</section>
+</div>
+<script src="data/experiment-results.js"></script>
+<script src="data/matrix-data.js"></script>
+<script src="assets/results-renderer.js"></script>
+<script src="assets/widgets.js"></script>
+<script src="assets/runtime.js"></script>
+</body>
+</html>

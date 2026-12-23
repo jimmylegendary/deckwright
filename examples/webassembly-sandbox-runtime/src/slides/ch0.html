@@ -1,0 +1,37 @@
+<!-- ============================== 01 - COVER ============================== -->
+<section class="slide cover" data-title="Cover">
+  <p class="cv-kicker">RUNTIME &amp; SYSTEMS SECURITY - W3C WASM 2.0 &amp; WASI 0.2</p>
+  <h1 class="cv-title">WebAssembly Component Model &amp; WASI Sandboxing</h1>
+  <p class="cv-sub">Microsecond Cold-Start Isolation via Virtual Memory Guard Pages and Capability Handles</p>
+  <div class="cv-meta">
+    <span class="bd plain mono">W3C Wasm 2.0 / WASI 0.2 - Blueprint Theme - 2-Way Presenter Sync</span>
+  </div>
+  <figure class="fig" style="margin-top:28px"><!--#svg s01-hero-pipeline--></figure>
+  <nav class="chap-strip" aria-label="Chapters" style="margin-top:32px">
+    <a class="chap" href="#/2"><span class="cn">01 - S02-03</span><span class="ct">Sandbox Trade-Offs</span><span class="cs">Wasm vs. MicroVM vs. Containers</span></a>
+    <a class="chap" href="#/4"><span class="cn">02 - S04-06</span><span class="ct">Wasmtime &amp; WIT Core</span><span class="cs">Guard Pages, Pooling &amp; Lifecycle</span></a>
+    <a class="chap" href="#/7"><span class="cn">03 - S07-08</span><span class="ct">Density Pareto &amp; FAQ</span><span class="cs">Cold-Start/RAM &amp; Spectre Q&amp;A</span></a>
+  </nav>
+  <div class="keys" aria-label="Keyboard Shortcuts">
+    <span class="k"><kbd>&larr;</kbd><kbd>&rarr;</kbd> Navigate</span>
+    <span class="k"><kbd>S</kbd> Presenter Mode</span>
+    <span class="k"><kbd>O</kbd> Overview</span>
+    <span class="k"><kbd>T</kbd> Theme</span>
+    <span class="k"><kbd>N</kbd> Notes</span>
+  </div>
+  <aside class="notes">
+    <div class="script">
+      <div class="script-step">
+        <span class="stage-cue">Gaze: One-line subtitle under main title</span>
+        <p>Welcome everyone. Cloud infrastructure spent the last decade forced to pick between 125-millisecond hardware MicroVMs and multi-megabyte language runtimes. Today we explore how <strong>WebAssembly 2.0 and the WASI 0.2 Component Model</strong> spin up fresh, memory-isolated sandboxes per HTTP request in eighteen microseconds.</p>
+      </div>
+      <div class="script-step">
+        <span class="stage-cue">Gesture: Five-stage sandbox pipeline 01 to 05</span>
+        <p>Follow the five stages across the blueprint diagram. Bytecode passes structured control-flow verification at deploy time, compiles ahead-of-time via Cranelift into native machine code, and executes inside <strong>4 GiB virtual guard-page arenas</strong> with zero ambient filesystem or socket authority.</p>
+      </div>
+    </div>
+    <div class="qa">
+      <p><strong>Defense Memo (Cover)</strong> -- "Does Wasm replace Linux containers everywhere?" -> No. Existing stateful databases and unmodified glibc binaries belong in containers or MicroVMs; Wasm targets stateless request handlers, user UDF plugins, and edge proxies where microsecond cold-start and deny-by-default security matter.</p>
+    </div>
+  </aside>
+</section>

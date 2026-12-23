@@ -1,0 +1,7 @@
+<svg class="dg" viewBox="0 0 1160 360" role="img" aria-labelledby="pg08q1-t pg08q1-d">
+<title id="pg08q1-t">Q1 Instant Rollback vs. Background Vacuum</title>
+<desc id="pg08q1-d">Comparing undo-log rollback latency on large aborted transactions against PostgreSQL instant CLOG bit flip.</desc>
+<g><rect class="bx" x="20" y="36" width="520" height="280" rx="8"/><text class="t-k" x="44" y="76">IN-PLACE + UNDO LOG</text><text class="t-h" x="44" y="116">Synchronous Undo Replay</text><text class="t-b" x="44" y="162">Clean heap pages during normal commits</text><text class="t-s" x="44" y="198">Aborting 50M-row batch takes minutes of random I/O</text><g><rect class="pill-warn" x="44" y="248" width="196" height="30" rx="15"/><text class="t-s" x="142" y="268" text-anchor="middle">O(N) Rollback Stall</text></g></g>
+<line class="ln-acc" x1="552" y1="176" x2="608" y2="176" marker-end="url(#dg-ah-acc)"/>
+<g><rect class="bx-acc" x="620" y="36" width="520" height="280" rx="8"/><text class="t-k" x="644" y="76">POSTGRESQL APPEND MVCC</text><text class="t-h" x="644" y="116">2-Bit pg_xact Status Flip</text><text class="t-b" x="644" y="162">ROLLBACK finishes in &lt; 10 microseconds</text><text class="t-s" x="644" y="198">Dead versions reclaimed asynchronously by HOT &amp; Vacuum</text><g><rect class="pill-good" x="644" y="248" width="196" height="30" rx="15"/><text class="t-s" x="742" y="268" text-anchor="middle">O(1) Instant Abort</text></g></g>
+</svg>

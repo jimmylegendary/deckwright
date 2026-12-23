@@ -1,0 +1,11 @@
+<svg class="dg" viewBox="0 0 1240 280" role="img" aria-labelledby="q05h-t q05h-d">
+<title id="q05h-t">Fused Transport + TLS Handshake Disabled</title>
+<desc id="q05h-d">Separating transport SYN/ACK from TLS key exchange adds 1 to 2 extra round-trips before the first HTTP byte.</desc>
+<line class="ln" x1="276" y1="140" x2="332" y2="140" marker-end="url(#dg-ah)"/>
+<line class="ln-hot" x1="588" y1="140" x2="644" y2="140" marker-end="url(#dg-ah-hot)"/>
+<line class="ln" x1="900" y1="140" x2="956" y2="140" marker-end="url(#dg-ah)"/>
+<g><rect class="bx" x="16" y="56" width="256" height="168" rx="8"/><text class="t-k" x="36" y="92">01 STREAM ISOLATION</text><text class="t-h" x="36" y="130">Per-Stream Buffer</text><text class="t-s" x="36" y="164">Steady transfer unaffected</text></g>
+<g><rect class="bx-hot" x="336" y="56" width="248" height="168" rx="8"/><text class="t-k t-warn" x="356" y="92">02 FUSED TLS - OFF</text><text class="t-h" x="356" y="130">Layered SYN + TLS</text><text class="t-s" x="356" y="164">2-3 RTTs before HTTP GET</text><g><rect class="pill-bad" x="356" y="182" width="128" height="26" rx="13"/><text class="t-s" x="420" y="200" text-anchor="middle">+120 ms Mobile</text></g></g>
+<g><rect class="bx" x="648" y="56" width="248" height="168" rx="8"/><text class="t-k" x="668" y="92">03 CONNECTION ID</text><text class="t-h" x="668" y="130">PATH_CHALLENGE</text><text class="t-s" x="668" y="164">Mobility intact</text></g>
+<g><rect class="bx-dash" x="960" y="56" width="264" height="168" rx="8"/><text class="t-k" x="980" y="92">04 OUTCOME</text><text class="t-h" x="980" y="130">Cold-Start Penalty</text><text class="t-s" x="980" y="164">Short API calls double in TTFB</text></g>
+</svg>

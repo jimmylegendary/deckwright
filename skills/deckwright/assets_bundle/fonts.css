@@ -1,0 +1,7 @@
+/* deckwright — offline typography stacks (zero remote stylesheets or CDN requests). */
+:root{
+  --font-sans: Inter,Pretendard,"Pretendard Variable",-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR","Apple SD Gothic Neo",system-ui,sans-serif;
+  --font-display: var(--font-sans);
+  --font-mono: "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --font-serif: Georgia,"Noto Serif KR",serif;
+}

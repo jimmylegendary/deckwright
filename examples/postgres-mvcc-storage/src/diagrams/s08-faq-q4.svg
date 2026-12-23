@@ -1,0 +1,7 @@
+<svg class="dg" viewBox="0 0 1160 360" role="img" aria-labelledby="pg08q4-t pg08q4-d">
+<title id="pg08q4-t">Q4 Torn Pages vs. Atomic Direct I/O</title>
+<desc id="pg08q4-d">Why 8 KiB database pages require WAL full-page images on 4 KiB filesystems, and when ZFS/NVMe 16K atomic writes safely disable them.</desc>
+<g><rect class="bx-acc" x="20" y="56" width="520" height="248" rx="8"/><text class="t-k" x="44" y="96">STANDARD 4 KiB EXT4 / XFS</text><text class="t-h" x="44" y="136">full_page_writes = on (LZ4/Zstd)</text><text class="t-b" x="44" y="180">WAL-compresses first 8 KiB touch per checkpoint</text><g><rect class="pill-good" x="44" y="232" width="184" height="30" rx="15"/><text class="t-s" x="136" y="252" text-anchor="middle">Universal Crash Safety</text></g></g>
+<line class="ln-dash" x1="552" y1="180" x2="608" y2="180" marker-end="url(#dg-ah-dash)"/>
+<g><rect class="bx-dash" x="620" y="56" width="520" height="248" rx="8"/><text class="t-k" x="644" y="96">NVME AWUPF / COW FILESYSTEM</text><text class="t-h" x="644" y="136">Verified 16 KiB Atomic Block Write</text><text class="t-b" x="644" y="180">Hardware guarantees indivisible 8 KiB page flush</text><g><rect class="pill-bg" x="644" y="232" width="184" height="30" rx="15"/><text class="t-s" x="736" y="252" text-anchor="middle">FPW Optional Only Here</text></g></g>
+</svg>

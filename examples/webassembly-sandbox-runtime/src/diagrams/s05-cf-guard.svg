@@ -1,0 +1,11 @@
+<svg class="dg" viewBox="0 0 1240 280" role="img" aria-labelledby="w05g-t w05g-d">
+<title id="w05g-t">Virtual Guard Pages Disabled (Explicit Software Bounds Checks)</title>
+<desc id="w05g-d">Without 4 GiB virtual guard arenas, every Wasm load and store instruction emits a compare-and-branch bounds check.</desc>
+<line class="ln-hot" x1="276" y1="140" x2="332" y2="140" marker-end="url(#dg-ah-hot)"/>
+<line class="ln-dash" x1="588" y1="140" x2="644" y2="140" marker-end="url(#dg-ah-dash)"/>
+<line class="ln" x1="900" y1="140" x2="956" y2="140" marker-end="url(#dg-ah)"/>
+<g><rect class="bx-hot" x="16" y="56" width="256" height="168" rx="8"/><text class="t-k t-warn" x="36" y="92">01 GUARD PAGES - OFF</text><text class="t-h" x="36" y="130">CMP+JAE Per Load</text><text class="t-s" x="36" y="164">Explicit bounds branch on load</text><g><rect class="pill-bad" x="36" y="182" width="124" height="26" rx="13"/><text class="t-s" x="98" y="200" text-anchor="middle">+34% CPU Tax</text></g></g>
+<g><rect class="bx" x="336" y="56" width="248" height="168" rx="8"/><text class="t-k" x="356" y="92">02 POOLING ALLOC</text><text class="t-h" x="356" y="130">Slot Reuse</text><text class="t-s" x="356" y="164">Instantiation stays fast</text></g>
+<g><rect class="bx" x="648" y="56" width="248" height="168" rx="8"/><text class="t-k" x="668" y="92">03 CAPABILITY TABLE</text><text class="t-h" x="668" y="130">Scoped Handles</text><text class="t-s" x="668" y="164">Safety intact</text></g>
+<g><rect class="bx-dash" x="960" y="56" width="264" height="168" rx="8"/><text class="t-k" x="980" y="92">04 OUTCOME</text><text class="t-h" x="980" y="130">Compute Slowdown</text><text class="t-s" x="980" y="164">Codec &amp; parser loops lose 1.34x</text></g>
+</svg>

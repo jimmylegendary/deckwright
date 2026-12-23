@@ -1,0 +1,9 @@
+<svg class="dg" viewBox="0 0 1160 360" role="img" aria-labelledby="pg08q3-t pg08q3-d">
+<title id="pg08q3-t">Q3 Heap-Only Tuple (HOT) Eligibility Conditions</title>
+<desc id="pg08q3-d">Two conditions required for HOT updates: zero indexed column changes and ~10-20% free fillfactor headroom on the target 8 KiB page.</desc>
+<g><rect class="bx" x="20" y="72" width="336" height="216" rx="8"/><text class="t-k" x="44" y="112">01 INDEX INVARIANT</text><text class="t-h" x="44" y="152">No Indexed Key Diff</text><text class="t-s" x="44" y="192">Updated columns absent from B-trees</text></g>
+<line class="ln" x1="366" y1="180" x2="414" y2="180" marker-end="url(#dg-ah)"/>
+<g><rect class="bx-acc" x="424" y="72" width="336" height="216" rx="8"/><text class="t-k" x="448" y="112">02 PAGE HEADROOM</text><text class="t-h" x="448" y="152">fillfactor = 80..90</text><text class="t-s" x="448" y="192">New version fits inside same 8 KiB block</text></g>
+<line class="ln-acc" x1="770" y1="180" x2="818" y2="180" marker-end="url(#dg-ah-acc)"/>
+<g><rect class="bx" x="828" y="72" width="312" height="216" rx="8"/><text class="t-k" x="852" y="112">03 SINGLE-PAGE PRUNE</text><text class="t-h" x="852" y="152">Line-Pointer Redirect</text><text class="t-s" x="852" y="192">Reclaims space during ordinary SELECTs</text></g>
+</svg>

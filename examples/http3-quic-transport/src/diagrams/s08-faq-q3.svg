@@ -1,0 +1,9 @@
+<svg class="dg" viewBox="0 0 1160 360" role="img" aria-labelledby="q08q3-t q08q3-d">
+<title id="q08q3-t">Q3 Closing the User-Space UDP CPU Gap</title>
+<desc id="q08q3-d">Combining UDP_SEGMENT (GSO), UDP_GRO, AES-GCM-NI batching, and eBPF socket steering reaches within 15% of kernel TCP CPU.</desc>
+<g><rect class="bx" x="20" y="72" width="336" height="216" rx="8"/><text class="t-k" x="44" y="112">01 NAIVE sendmsg()</text><text class="t-h" x="44" y="152">1 Syscall / Packet</text><text class="t-s" x="44" y="192">2.5x higher CPU than kernel TCP TSO</text></g>
+<line class="ln" x1="366" y1="180" x2="414" y2="180" marker-end="url(#dg-ah)"/>
+<g><rect class="bx-acc" x="424" y="72" width="336" height="216" rx="8"/><text class="t-k" x="448" y="112">02 UDP GSO / GRO</text><text class="t-h" x="448" y="152">64-Packet Superbuffer</text><text class="t-s" x="448" y="192">Amortizes kernel traversal &amp; AEAD</text></g>
+<line class="ln-acc" x1="770" y1="180" x2="818" y2="180" marker-end="url(#dg-ah-acc)"/>
+<g><rect class="bx" x="828" y="72" width="312" height="216" rx="8"/><text class="t-k" x="852" y="112">03 eBPF REUSEPORT</text><text class="t-h" x="852" y="152">CID Core Affinity</text><text class="t-s" x="852" y="192">Maintains L2 cache warmth post-roam</text></g>
+</svg>

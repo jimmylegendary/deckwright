@@ -1,0 +1,31 @@
+<svg class="dg" viewBox="0 0 1160 540" role="img" aria-labelledby="w06-t w06-d">
+<title id="w06-t">4-Stage Wasmtime Per-Request Sandbox Lifecycle</title>
+<desc id="w06-d">Four execution stages from single-pass CFI validation and pooling slot CoW reset to zero-branch guard-page execution and WIT Canonical ABI teardown.</desc>
+<g data-steps="1">
+  <rect class="bx" x="24" y="24" width="1112" height="106" rx="8"/>
+  <text class="t-k" x="48" y="58">STEP 1 - DEPLOY-TIME CFI &amp; AOT COMPILATION</text>
+  <text class="t-h" x="48" y="94">Verify control-flow &amp; stack types once; emit .cwasm</text>
+  <text class="t-m" x="820" y="94">indirect_call -&gt; sig_check</text>
+</g>
+<line class="ln" x1="580" y1="130" x2="580" y2="158" marker-end="url(#dg-ah)"/>
+<g data-steps="2">
+  <rect class="bx" x="24" y="162" width="1112" height="106" rx="8"/>
+  <text class="t-k" x="48" y="196">STEP 2 - 18-MICROSECOND POOLING SLOT INSTANTIATION</text>
+  <text class="t-h" x="48" y="232">Claim pre-mapped 6 GiB slot + CoW data + handle table</text>
+  <text class="t-m" x="820" y="232">dirty_pages_only.zero()</text>
+</g>
+<line class="ln" x1="580" y1="268" x2="580" y2="296" marker-end="url(#dg-ah)"/>
+<g data-steps="3">
+  <rect class="bx" x="24" y="300" width="1112" height="106" rx="8"/>
+  <text class="t-k" x="48" y="334">STEP 3 - ZERO-BRANCH LINEAR MEMORY EXECUTION</text>
+  <text class="t-h" x="48" y="370">Execute [base + u32_idx + imm] directly; OOB hits PROT_NONE &amp; traps</text>
+  <text class="t-m" x="800" y="370">SIGSEGV -&gt; WasmTrap::OOB</text>
+</g>
+<line class="ln-acc" x1="580" y1="406" x2="580" y2="434" marker-end="url(#dg-ah-acc)"/>
+<g data-steps="4">
+  <rect class="bx-acc" x="24" y="438" width="1112" height="88" rx="8"/>
+  <text class="t-k" x="48" y="470">STEP 4 - WIT CANONICAL LIFT/LOWER &amp; INSTANT WIPE</text>
+  <text class="t-h" x="48" y="504">Marshal typed response via cabi_realloc, drop cap handles, recycle slot</text>
+  <text class="t-m" x="800" y="504">cross_req_residue == 0 B</text>
+</g>
+</svg>

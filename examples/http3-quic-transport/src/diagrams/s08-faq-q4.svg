@@ -1,0 +1,7 @@
+<svg class="dg" viewBox="0 0 1160 360" role="img" aria-labelledby="q08q4-t q08q4-d">
+<title id="q08q4-t">Q4 0-RTT Replay Safety Contract</title>
+<desc id="q08q4-d">Restricting 0-RTT early data to safe idempotent methods plus single-use strike registers and HTTP 425 Too Early fallback.</desc>
+<g><rect class="bx-acc" x="20" y="56" width="520" height="248" rx="8"/><text class="t-k" x="44" y="96">ALLOWED ON 0-RTT FLIGHT</text><text class="t-h" x="44" y="136">Idempotent GET + Strike Register</text><text class="t-b" x="44" y="180">Single-use ticket cache + bounded ticket age</text><g><rect class="pill-good" x="44" y="232" width="184" height="30" rx="15"/><text class="t-s" x="136" y="252" text-anchor="middle">RFC 8470 Compliant</text></g></g>
+<line class="ln-dash" x1="552" y1="180" x2="608" y2="180" marker-end="url(#dg-ah-dash)"/>
+<g><rect class="bx-dash" x="620" y="56" width="520" height="248" rx="8"/><text class="t-k" x="644" y="96">STATE-MUTATING POST / DELETE</text><text class="t-h" x="644" y="136">Held Until 1-RTT or HTTP 425 Retry</text><text class="t-b" x="644" y="180">Prevents middlebox packet replay side-effects</text><g><rect class="pill-bg" x="644" y="232" width="184" height="30" rx="15"/><text class="t-s" x="736" y="252" text-anchor="middle">Fail-Safe Reject</text></g></g>
+</svg>

@@ -1,0 +1,39 @@
+<svg class="dg" viewBox="0 0 1680 184" role="img" aria-labelledby="w01-t w01-d">
+<title id="w01-t">WebAssembly Component and WASI Sandbox Pipeline</title>
+<desc id="w01-d">Five stages from single-pass bytecode type validation through Cranelift AOT compilation, 4 GiB virtual guard-page arenas, WIT Canonical ABI, and WASI 0.2 capability handles.</desc>
+<line class="ln" x1="284" y1="92" x2="320" y2="92" marker-end="url(#dg-ah)"/>
+<line class="ln" x1="612" y1="92" x2="648" y2="92" marker-end="url(#dg-ah)"/>
+<line class="ln" x1="940" y1="92" x2="976" y2="92" marker-end="url(#dg-ah)"/>
+<line class="ln-acc" x1="1268" y1="92" x2="1304" y2="92" marker-end="url(#dg-ah-acc)"/>
+<g>
+  <rect class="bx" x="4" y="16" width="276" height="148" rx="8"/>
+  <text class="t-k" x="24" y="50">01 VERIFY</text>
+  <text class="t-h" x="24" y="88">Control-Flow Proof</text>
+  <text class="t-s" x="24" y="122">Structured stack &amp; CFI safety</text>
+</g>
+<g>
+  <rect class="bx-acc" x="328" y="16" width="276" height="148" rx="8"/>
+  <text class="t-k" x="348" y="50">02 AOT CODEGEN</text>
+  <text class="t-h" x="348" y="88">Cranelift Native</text>
+  <text class="t-m" x="348" y="122">.cwasm mmap &lt; 25 us</text>
+</g>
+<g>
+  <rect class="bx" x="656" y="16" width="276" height="148" rx="8"/>
+  <text class="t-k" x="676" y="50">03 MEMORY ARENA</text>
+  <text class="t-h" x="676" y="88">4 GiB Guard Pages</text>
+  <text class="t-s" x="676" y="122">Zero software bounds branch</text>
+</g>
+<g>
+  <rect class="bx" x="984" y="16" width="276" height="148" rx="8"/>
+  <text class="t-k" x="1004" y="50">04 COMPONENT ABI</text>
+  <text class="t-h" x="1004" y="88">WIT Lift / Lower</text>
+  <text class="t-s" x="1004" y="122">Shared-nothing typed interfaces</text>
+</g>
+<g>
+  <rect class="bx-acc" x="1312" y="16" width="364" height="148" rx="8"/>
+  <text class="t-k" x="1332" y="50">05 HOST SECURITY</text>
+  <text class="t-h" x="1332" y="88">WASI Capabilities</text>
+  <g><rect class="pill-good" x="1332" y="108" width="144" height="30" rx="15"/><text class="t-s" x="1404" y="128" text-anchor="middle" style="fill:var(--text-1)">WASI 0.2</text></g>
+  <g><rect class="bx-dash" x="1488" y="108" width="170" height="30" rx="15"/><text class="t-s" x="1573" y="128" text-anchor="middle">WASI 0.3 Async</text></g>
+</g>
+</svg>

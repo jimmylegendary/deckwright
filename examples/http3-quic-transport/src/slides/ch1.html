@@ -1,0 +1,86 @@
+<!-- ============================== 02 - EVALUATION AXES ============================== -->
+<section class="slide s" data-title="Transport Ossification &amp; Axes">
+  <header class="s-head">
+    <div class="s-kicker"><span class="chip">Ch 1 - Framing</span><span>Why Kernel TCP Could Not Simply Be Patched</span></div>
+    <h2 class="s-title">3 Axes x 3 Lenses -- Escaping TCP Head-of-Line Stall &amp; Ossification</h2>
+  </header>
+  <div class="s-body">
+    <figure class="fig"><!--#svg s02-axes-framework--></figure>
+    <div class="strip">
+      <div class="c primary compact"><p class="c-k">Rule 1 - Encrypt Headers</p><p class="big-p"><strong>AEAD-protected packet numbers</strong> stop middlebox meddling</p></div>
+      <div class="c primary compact"><p class="c-k">Rule 2 - Fuse Handshakes</p><p class="big-p"><strong>Transport + TLS 1.3 in 1 RTT</strong> (0-RTT on resumption)</p></div>
+      <div class="c primary compact"><p class="c-k">Rule 3 - Isolate Streams</p><p class="big-p"><strong>Per-stream byte offsets</strong> confine packet loss to 1 resource</p></div>
+    </div>
+  </div>
+  <footer class="s-foot"><span class="s-src">Source: Langley et al. (SIGCOMM 2017) &amp; IETF RFC 9000 Section 1-2</span><span class="s-pg">{{PG}}</span></footer>
+  <aside class="notes">
+    <div class="script">
+      <div class="script-step">
+        <span class="stage-cue">Gaze: Left 3x3 transport grid (Panel A)</span>
+        <p>Why couldn't we just add stream IDs to TCP options? Check the three lenses on the left grid: T1 tail latency, T2 host CPU efficiency, and T3 real-world middlebox deployability. Years of transparent proxies inspecting cleartext TCP headers ossified the wire format so severely that <strong>new TCP options routinely get stripped or reset</strong>.</p>
+      </div>
+      <div class="script-step">
+        <span class="stage-cue">Gaze: Right transport evolution 01 to 04 (Panel B)</span>
+        <p>Look across the four stacks on the right. Native SCTP solved multi-streaming twenty years ago, yet home routers drop IP protocol 132 packets on sight. By encapsulating transport headers inside UDP and encrypting almost every byte, <strong>QUIC evolves at user-space application cadence</strong> without waiting a decade for OS kernel upgrades.</p>
+      </div>
+    </div>
+    <div class="qa">
+      <p><strong>Defense Memo (Framing)</strong> -- "What happens on the ~5% of enterprise networks that block UDP port 443?" -> Browsers race HTTP/3 over UDP against HTTP/2 over TCP via Alt-Svc Happy Eyeballs and fall back seamlessly within tens of milliseconds.</p>
+    </div>
+  </aside>
+</section>
+
+<!-- ============================== 03 - 3-LENS MATRIX ============================== -->
+<section class="slide s" data-title="3-Lens Transport Stack Matrix">
+  <header class="s-head">
+    <div class="s-kicker"><span class="chip">Ch 1 - Framing</span><span>Click any stack row to inspect wire proofs &amp; CPU trade-offs</span></div>
+    <h2 class="s-title">Web Transport &amp; Multiplexing Stack Comparison Matrix</h2>
+  </header>
+  <div class="s-body">
+    <div class="mx-wrap" data-widget="matrix">
+      <div class="mx-left">
+        <div class="mx-bar">
+          <div class="tabs" role="tablist" aria-label="Lens selector">
+            <button class="tab" type="button" role="tab" data-lens="t1">T1 Latency &amp; Loss</button>
+            <button class="tab" type="button" role="tab" data-lens="t2">T2 Host CPU Efficiency</button>
+            <button class="tab" type="button" role="tab" data-lens="t3">T3 Mobility &amp; Evolution</button>
+          </div>
+          <div class="tabs" aria-label="Cohort scope">
+            <button class="tab sm" type="button" data-view="core">Core Stacks</button>
+            <button class="tab sm" type="button" data-view="full">Full View</button>
+          </div>
+        </div>
+        <div class="mx-scroll tscroll" aria-live="polite"></div>
+        <div class="hstack" style="justify-content:space-between">
+          <p class="mx-foot fn"></p>
+          <div class="glegend"><span class="gr" data-g="1">Lowest</span><span class="gr" data-g="2">Low</span><span class="gr" data-g="3">Low-Mid</span><span class="gr" data-g="4">Mid</span><span class="gr" data-g="5">Mid-High</span><span class="gr" data-g="6">High</span><span class="gr" data-g="7">Highest</span><span class="gr goal">Target</span><span class="gr na">N/A</span></div>
+        </div>
+      </div>
+      <div class="insp c" aria-live="polite"></div>
+    </div>
+  </div>
+  <footer class="s-foot"><span class="s-src">Source: data/matrix-data.js - RFC 9000/9114, RFC 9113 (HTTP/2), RFC 8831 (WebRTC SCTP)</span><span class="s-pg">{{PG}}</span></footer>
+  <aside class="notes">
+    <div class="script">
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="lens:t1">Click: T1 Latency &amp; Loss</button>
+        <button type="button" class="act-cue" data-act="tool:quicv1">Click: HTTP/3 QUIC v1</button>
+        <p>Explore the matrix to compare every transport tradeoff. Under T1 Latency, <strong>HTTP/3 over QUIC v1</strong> leads across handshake RTTs, stream loss isolation, and 256-range ACK recovery, cutting P99 time-to-first-byte by 42% under 2% packet loss.</p>
+      </div>
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="tool:h2tcp">Click: HTTP/2 over TCP</button>
+        <button type="button" class="act-cue" data-act="lens:t2">Click: T2 Host CPU</button>
+        <p>Now select HTTP/2 over TCP and switch to T2 Host CPU Efficiency. Here TCP fights back hard: mature kernel TSO and NIC hardware offloads still hold a 10 to 20 percent CPU edge on lossless datacenter fiber.</p>
+      </div>
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="lens:t3">Click: T3 Mobility &amp; Evolution</button>
+        <button type="button" class="act-cue" data-act="view:full">Click: Full View</button>
+        <button type="button" class="act-cue" data-act="view:core">Click: Core Stacks</button>
+        <p>Switch to T3 Mobility, open Full View to inspect HTTP/1.1 connection sharding, and return to Core Stacks. Only <strong>Connection ID routing survives cellular handoffs cleanly</strong> while Multipath QUIC remains separated as an upcoming IETF draft target.</p>
+      </div>
+    </div>
+    <div class="qa">
+      <p><strong>Defense Memo (Matrix)</strong> -- "Should internal microservice meshes inside a lossless datacenter switch from HTTP/2 to HTTP/3?" -> Usually no. On 0.001% loss intra-AZ links with 100GbE TCP offload NICs, kernel TCP+TLS1.3 consumes fewer CPU cycles per gigabit than user-space QUIC.</p>
+    </div>
+  </aside>
+</section>

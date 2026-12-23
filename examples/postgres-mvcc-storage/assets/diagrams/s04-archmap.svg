@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" class="dg am-svg" viewBox="0 0 1160 660" role="group" aria-labelledby="pg04-t pg04-d">
+<style>:root,svg{--bg:#ffffff;--surface:#ffffff;--surface-2:#f4f7fb;--border:rgba(10,30,70,.22);--border-strong:#0a1e46;--text-1:#0a1e46;--text-2:#3a4a6a;--text-3:#5c6b85;--accent:#0a1e46;--accent-2:#1e5ac4;--accent-3:#c42a10;--accent-ink:#ffffff;--hl-strong:rgba(30,90,196,.16);--viz-1:#257de0;--viz-2:#f47230;--viz-3:#00b894;--viz-good:#0aac23;--viz-warn:#fbb315;--viz-bad:#dc3c3d;--viz-grid:#e7e7e7;--viz-axis:#c2c2c2;--font-sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;--font-mono:"JetBrains Mono",ui-monospace,monospace}svg{background:var(--bg)}/* ---------- diagrams (inline SVG vocabulary — extracted verbatim by builder.py) ---------- */ .dg{width:100%;height:auto;overflow:visible} .dg text{font-family:var(--font-sans);fill:var(--text-1)} .dg .t-h{font-size:21px;font-weight:700} .dg .t-b{font-size:17px;fill:var(--text-2)} .dg .t-s{font-size:14px;fill:var(--text-3)} .dg .t-m{font-family:var(--font-mono);font-size:15px;fill:var(--text-2)} .dg .t-acc{fill:var(--accent-2)} .dg .t-warn{fill:var(--accent-3)} .dg .bx{fill:var(--surface);stroke:var(--border-strong);stroke-width:1.5} .dg .bx-soft{fill:var(--surface-2);stroke:var(--border);stroke-width:1.2} .dg .bx-acc{fill:color-mix(in srgb,var(--accent-2) 9%,var(--surface));stroke:var(--accent-2);stroke-width:2} .dg .bx-hot{fill:color-mix(in srgb,var(--accent-3) 8%,var(--surface));stroke:var(--accent-3);stroke-width:2} .dg .bx-dash{fill:transparent;stroke:var(--text-3);stroke-width:1.5;stroke-dasharray:8 6} .dg .bx-zone{fill:color-mix(in srgb,var(--text-3) 6%,transparent);stroke:var(--border);stroke-width:1} .dg .ln{fill:none;stroke:var(--text-2);stroke-width:2;stroke-linejoin:round;stroke-linecap:round} .dg .ln-acc{fill:none;stroke:var(--accent-2);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round} .dg .ln-dash{fill:none;stroke:var(--text-3);stroke-width:2;stroke-dasharray:7 6;stroke-linecap:round} .dg .ln-hot{fill:none;stroke:var(--accent-3);stroke-width:2.5;stroke-linejoin:round} .dg .mask{fill:var(--bg)} .dg .pill-bg{fill:var(--surface);stroke:var(--border-strong);stroke-width:1} .dg .ah{fill:var(--text-2)} .dg .ah-acc{fill:var(--accent-2)} .dg .ah-dash{fill:var(--text-3)} .dg .ah-hot{fill:var(--accent-3)} .dg .zero{fill:var(--accent-3)} .dg .t-k{font-family:var(--font-mono);font-size:13px;font-weight:700;letter-spacing:.05em;fill:var(--accent-2)} .dg .t-num{font-family:var(--font-mono);font-size:21px;font-weight:700;fill:var(--text-1)} .dg .t-inv{fill:var(--accent-ink);font-weight:700} .dg .bar-1{fill:var(--viz-1)} .dg .bar-2{fill:var(--viz-2)} .dg .bar-3{fill:var(--viz-3)} .dg .bar-good{fill:var(--viz-good)} .dg .bar-warn{fill:var(--viz-warn)} .dg .bar-bad{fill:var(--viz-bad)} .dg .bar-muted{fill:color-mix(in srgb,var(--text-3) 32%,transparent)} .dg .bar-track{fill:var(--surface-2);stroke:var(--border);stroke-width:1} .dg .area-1{fill:color-mix(in srgb,var(--viz-1) 18%,transparent);stroke:var(--viz-1);stroke-width:2.4} .dg .area-2{fill:color-mix(in srgb,var(--viz-2) 18%,transparent);stroke:var(--viz-2);stroke-width:2.4} .dg .area-3{fill:color-mix(in srgb,var(--viz-3) 18%,transparent);stroke:var(--viz-3);stroke-width:2.4} .dg .grid-ln{stroke:var(--viz-grid);stroke-width:1} .dg .axis-ln{stroke:var(--viz-axis);stroke-width:1.4} .dg .pill-acc{fill:var(--accent);stroke:var(--accent);stroke-width:1} .dg .pill-good{fill:color-mix(in srgb,var(--viz-good) 15%,var(--surface));stroke:var(--viz-good);stroke-width:1.4} .dg .pill-warn{fill:color-mix(in srgb,var(--viz-warn) 18%,var(--surface));stroke:var(--viz-warn);stroke-width:1.4} .dg .pill-bad{fill:color-mix(in srgb,var(--viz-bad) 14%,var(--surface));stroke:var(--viz-bad);stroke-width:1.4} .dg [data-steps]{transition:opacity .2s ease-out} .dg [data-steps].dim{opacity:.28} .dg [data-steps].on > rect.bx,.dg [data-steps].on > rect.bx-soft,.dg [data-steps].on > rect.bx-acc{stroke:var(--accent-2);stroke-width:3;fill:var(--hl-strong)} .dg .legend text{font-size:14px;fill:var(--text-2)}    </style>
+<defs>
+<marker id="dg-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="dg-ah-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ah-acc" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="dg-ah-dash" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ah-dash" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="dg-ah-hot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ah-hot" d="M0,1 L10,5 L0,9 z"/></marker>
+</defs>
+<title id="pg04-t">PostgreSQL Storage Engine Architecture Map</title>
+<desc id="pg04-d">Clickable architecture map linking Snapshot Executor, Shared Buffers, HOT Heap Access Method, WAL Writer, Autovacuum, and pluggable Undo TAM.</desc>
+<g><rect class="bx-zone" x="4" y="20" width="1152" height="104" rx="8"/></g>
+<g><rect class="pill-bg" x="20" y="6" width="224" height="26" rx="13"/><text class="t-k" x="132" y="23" text-anchor="middle">SNAPSHOT &amp; EXECUTOR</text></g>
+<g><rect class="bx-zone" x="4" y="158" width="1152" height="290" rx="8"/></g>
+<g><rect class="pill-bg" x="20" y="144" width="236" height="26" rx="13"/><text class="t-k" x="138" y="161" text-anchor="middle">BUFFER, HEAP &amp; WAL CORE</text></g>
+<g><rect class="bx-zone" x="4" y="482" width="1152" height="156" rx="8"/></g>
+<g><rect class="pill-bg" x="20" y="468" width="232" height="26" rx="13"/><text class="t-k" x="136" y="485" text-anchor="middle">VISIBILITY &amp; FREEZE GC</text></g>
+
+<line class="ln" x1="280" y1="108" x2="280" y2="180" marker-end="url(#dg-ah)"/>
+<line class="ln" x1="880" y1="108" x2="880" y2="180" marker-end="url(#dg-ah)"/>
+<path class="ln" d="M280,264 V300 H460 V334" marker-end="url(#dg-ah)"/>
+<path class="ln" d="M880,264 V300 H640 V334" marker-end="url(#dg-ah)"/>
+<line class="ln-dash" x1="744" y1="376" x2="852" y2="376" marker-end="url(#dg-ah-dash)"/>
+<line class="ln-acc" x1="550" y1="510" x2="550" y2="420" marker-end="url(#dg-ah-acc)"/>
+
+<g class="am-node" data-key="snapshot" role="button" aria-label="MVCC Snapshot &amp; ProcArray">
+  <rect class="box" x="24" y="40" width="1112" height="66" rx="6"/>
+  <text class="nm" x="44" y="81">MVCC Snapshot &amp; ProcArray</text>
+  <text class="rl" x="410" y="81">Computes (xmin, xmax, xip[]) + hint-bit CLOG cache</text>
+  <g><rect class="pill-good" x="968" y="59" width="148" height="28" rx="14"/><text class="t-s" x="1042" y="78" text-anchor="middle">Lock-Free Read</text></g>
+</g>
+<g class="am-node" data-key="buffers" role="button" aria-label="shared-buffer-pool">
+  <rect class="box" x="24" y="182" width="500" height="82" rx="6"/>
+  <text class="nm" x="44" y="216">shared-buffer-pool</text>
+  <text class="rl" x="44" y="244">8 KiB pages + clock-sweep pin/usage ring</text>
+  <g><rect class="pill-good" x="416" y="194" width="88" height="26" rx="13"/><text class="t-s" x="460" y="212" text-anchor="middle">Core</text></g>
+</g>
+<g class="am-node" data-key="hot" role="button" aria-label="heap-hot-updater">
+  <rect class="box" x="636" y="182" width="500" height="82" rx="6"/>
+  <text class="nm" x="656" y="216">heap-hot-updater</text>
+  <text class="rl" x="656" y="244">In-page ctid chain + opportunistic pruning</text>
+  <g><rect class="pill-good" x="1028" y="194" width="88" height="26" rx="13"/><text class="t-s" x="1072" y="212" text-anchor="middle">Core</text></g>
+</g>
+<g class="am-node" data-key="wal" role="button" aria-label="xlog-wal-writer">
+  <rect class="box" x="356" y="336" width="386" height="82" rx="6"/>
+  <text class="nm" x="376" y="370">xlog-wal-writer</text>
+  <text class="rl" x="376" y="398">WALInsertLocks + page LSN + FPW</text>
+  <g><rect class="pill-good" x="634" y="348" width="90" height="26" rx="13"/><text class="t-s" x="679" y="366" text-anchor="middle">ARIES</text></g>
+</g>
+<g class="am-node design" data-key="undotam" role="button" aria-label="undo-table-am">
+  <rect class="box" x="856" y="336" width="280" height="82" rx="6"/>
+  <text class="nm" x="876" y="370">undo-tam</text>
+  <text class="rl" x="876" y="398">Pluggable in-place Undo TAM</text>
+  <g><rect class="pill-bg" x="1032" y="348" width="88" height="26" rx="13"/><text class="t-s" x="1076" y="366" text-anchor="middle">Extension</text></g>
+</g>
+<g class="am-node" data-key="vacuum" role="button" aria-label="autovacuum-visibility-map">
+  <rect class="box" x="24" y="512" width="1112" height="96" rx="6"/>
+  <text class="nm" x="44" y="554">autovacuum, visibility-map &amp; free-space-map</text>
+  <text class="rl" x="44" y="586">2-bit all-visible / all-frozen bitmap + TidStore dead-tuple sweep + relfrozenxid advance</text>
+  <g><rect class="pill-good" x="968" y="538" width="148" height="28" rx="14"/><text class="t-s" x="1042" y="557" text-anchor="middle">Radix TidStore</text></g>
+</g>
+</svg>

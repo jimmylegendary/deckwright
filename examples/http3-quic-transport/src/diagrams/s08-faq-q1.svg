@@ -1,0 +1,7 @@
+<svg class="dg" viewBox="0 0 1160 360" role="img" aria-labelledby="q08q1-t q08q1-d">
+<title id="q08q1-t">Q1 Monotonic Packet Numbers vs. TCP Retransmission Ambiguity</title>
+<desc id="q08q1-d">Separating wire packet numbers from stream byte offsets eliminates Karn's retransmission RTT ambiguity.</desc>
+<g><rect class="bx" x="20" y="36" width="520" height="280" rx="8"/><text class="t-k" x="44" y="76">TCP SEQUENCE REUSE</text><text class="t-h" x="44" y="116">Same Seq # on Retransmit</text><text class="t-b" x="44" y="162">ACK cannot distinguish original vs retry</text><text class="t-s" x="44" y="198">Karn's algorithm discards RTT samples during loss</text><g><rect class="pill-warn" x="44" y="248" width="196" height="30" rx="15"/><text class="t-s" x="142" y="268" text-anchor="middle">3 SACK Blocks Max</text></g></g>
+<line class="ln-acc" x1="552" y1="176" x2="608" y2="176" marker-end="url(#dg-ah-acc)"/>
+<g><rect class="bx-acc" x="620" y="36" width="520" height="280" rx="8"/><text class="t-k" x="644" y="76">QUIC PACKET # != OFFSET</text><text class="t-h" x="644" y="116">Strictly Increasing Packet #</text><text class="t-b" x="644" y="162">Every retry gets a brand-new packet number</text><text class="t-s" x="644" y="198">Exact RTT + ack_delay + up to 256 ACK ranges</text><g><rect class="pill-good" x="644" y="248" width="196" height="30" rx="15"/><text class="t-s" x="742" y="268" text-anchor="middle">Zero RTT Ambiguity</text></g></g>
+</svg>

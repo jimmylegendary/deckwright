@@ -1,0 +1,58 @@
+{
+  "schema": "deckwright-config/v1",
+  "title": "WebAssembly Component Model & WASI Sandboxing",
+  "language": "en",
+  "default_theme": "blueprint",
+  "expected_slides": 8,
+  "dense_slides": [
+    1
+  ],
+  "body_char_limit": 620,
+  "dense_body_char_limit": 860,
+  "min_diagrams": 8,
+  "forbidden_patterns": [],
+  "footnote_slides": {},
+  "required_acts": {
+    "3": [
+      "lens:t1",
+      "tool:wasmtime",
+      "tool:firecracker",
+      "lens:t2",
+      "lens:t3",
+      "view:full",
+      "view:core"
+    ],
+    "4": [
+      "select:cranelift",
+      "select:pooling",
+      "select:guardmem",
+      "select:witabi",
+      "select:wasi03",
+      "select:captable"
+    ],
+    "5": [
+      "cf:guard",
+      "cf:pool",
+      "cf:cap",
+      "cf:all"
+    ],
+    "6": [
+      "step:1",
+      "step:2",
+      "step:3",
+      "step:4"
+    ],
+    "7": [
+      "pview:coldburst",
+      "pview:edgejson",
+      "pview:cpuimg"
+    ],
+    "8": [
+      "select:q1",
+      "select:q2",
+      "select:q3",
+      "select:q4"
+    ]
+  },
+  "tech_allow_abstract_nouns": []
+}

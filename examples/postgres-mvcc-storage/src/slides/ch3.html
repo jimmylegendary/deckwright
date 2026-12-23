@@ -1,0 +1,113 @@
+<!-- ============================== 07 - BENCHMARK & PARETO ============================== -->
+<section class="slide s" data-title="OLTP Benchmarks &amp; Pareto">
+  <header class="s-head">
+    <div class="s-kicker"><span class="chip">Ch 3 - Evaluation</span><span>Hot-Swappable Data Module - 3 Workload Views</span><span class="sp"></span><span class="hstack" data-results="status"></span></div>
+    <h2 class="s-title">Transactional Throughput vs. NVMe Write-Efficiency Pareto</h2>
+  </header>
+  <div class="s-body" data-results="pareto-main" data-initial="tpcb" style="gap:14px">
+    <div class="cols c4" data-results="summary-kpis"></div>
+    <div class="hstack" style="gap:16px">
+      <div class="tabs" role="group" aria-label="Pareto workload view">
+        <button class="tab sm" type="button" data-pview="tpcb" aria-pressed="true">TPC-B (Mixed OLTP)</button>
+        <button class="tab sm" type="button" data-pview="hotupd" aria-pressed="false">Non-Key HOT Update</button>
+        <button class="tab sm" type="button" data-pview="idxread" aria-pressed="false">Index-Only Read</button>
+      </div>
+      <span class="pv-ratio"></span>
+      <span class="sp"></span>
+      <span class="fn" data-results="pareto-workload"></span>
+    </div>
+    <div class="pv-wrap">
+      <div class="pv-left">
+        <div class="hstack" style="gap:6px 16px"><div class="vlegend"><span class="key"><span class="sw1"></span>Engine Config</span><span class="key"><span class="swb"></span>Peak TPS/MB-WAL</span><span class="key"><span class="swl"></span>Engine Frontier</span><span class="key"><span class="swr"></span>Global Frontier</span><span class="key"><span class="swc"></span>Peer Engines</span></div><span class="fn">Log-Log axes - Up and right dominates</span></div>
+        <div class="pv-plot" aria-label="Throughput versus transactions per MiB written scatter plots"></div>
+      </div>
+      <div class="pv-side">
+        <div class="pv-table"></div>
+        <div class="c warn compact"><p class="c-k">Benchmark Boundary Conditions</p><div class="pv-lim" data-results="pareto-limits"></div></div>
+      </div>
+    </div>
+  </div>
+  <footer class="s-foot"><span class="s-src">Source: data/experiment-results.js - Scale 500 (75M rows) on 16-core NVMe host</span><span class="s-pg">{{PG}}</span></footer>
+  <aside class="notes">
+    <div class="script">
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="pview:tpcb">Click: TPC-B Mixed</button>
+        <p>Every metric here renders from one external data file. Scan the four top KPIs first: 94.2K mixed TPC-B TPS, 97.4% HOT chain efficiency with fillfactor 85, and 20x lower vacuum RAM from TidStore. On the TPC-B view, <strong>LZ4 WAL compression plus HOT</strong> puts PostgreSQL 17 right on the global frontier.</p>
+      </div>
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="pview:hotupd">Click: Non-Key HOT Update</button>
+        <button type="button" class="act-cue" data-act="pview:idxread">Click: Index-Only Read</button>
+        <p>Switch to Non-Key HOT Update to see fillfactor=85 outperform fillfactor=100 by 2.7x, then click Index-Only Read where <strong>Visibility Map bitmaps reach 610K queries per second</strong> with almost zero disk traffic. Keep the right-hand boundary card in mind: updating indexed keys directly disables HOT and shifts favor toward LSM or undo engines.</p>
+      </div>
+    </div>
+    <div class="qa">
+      <p><strong>Defense Memo (Pareto)</strong> -- "Doesn't fillfactor=85 waste 15% of RAM and disk capacity?" -> Only on heavily updated hot tables; read-mostly fact tables keep fillfactor=100, and saving 5 B-tree index splits more than pays back the 15% heap reservation.</p>
+    </div>
+  </aside>
+</section>
+
+<!-- ============================== 08 - VISUAL FAQ ============================== -->
+<section class="slide s" data-title="PostgreSQL Storage FAQ">
+  <header class="s-head">
+    <div class="s-kicker"><span class="chip">Ch 3 - Conclusion</span><span>Click Q1-Q4 for visual internals breakdowns</span></div>
+    <h2 class="s-title">Four Classic Internals Questions -- Aborts, XID Freeze, HOT &amp; FPW</h2>
+  </header>
+  <div class="s-body">
+    <div class="faq-grid" data-widget="select" data-initial="q1">
+      <div class="faq-list" role="tablist" aria-label="Storage Internals FAQ">
+        <button type="button" class="faq-q" role="tab" data-key="q1"><span class="qn">Q1</span><span>Why append a new tuple on UPDATE instead of overwriting in place?</span></button>
+        <button type="button" class="faq-q" role="tab" data-key="q2"><span class="qn">Q2</span><span>How does XID freezing stop 32-bit transaction wraparound loss?</span></button>
+        <button type="button" class="faq-q" role="tab" data-key="q3"><span class="qn">Q3</span><span>What exact schema rules unlock Heap-Only Tuple (HOT) updates?</span></button>
+        <button type="button" class="faq-q" role="tab" data-key="q4"><span class="qn">Q4</span><span>When is it ever safe to turn off full_page_writes in production?</span></button>
+      </div>
+      <div class="faq-stage">
+        <div class="faq-panel" data-panel="q1">
+          <figure class="fig"><!--#svg s08-faq-q1--></figure>
+          <div class="strip">
+            <div class="c compact"><p class="c-k">Undo Engine Cost</p><p class="big-p">Large aborts replay millions of random undo records</p></div>
+            <div class="c primary compact"><p class="c-k">PG Advantage</p><p class="big-p"><strong>10 us O(1) pg_xact status flip + zero recovery undo</strong></p></div>
+          </div>
+        </div>
+        <div class="faq-panel" data-panel="q2" hidden>
+          <figure class="fig"><!--#svg s08-faq-q2--></figure>
+          <div class="strip">
+            <div class="c compact"><p class="c-k">Infomask Freeze</p><p class="big-p">Stamps committed rows permanently older than all XIDs</p></div>
+            <div class="c primary compact"><p class="c-k">All-Frozen VM</p><p class="big-p"><strong>Cold archive pages are skipped forever by vacuum</strong></p></div>
+          </div>
+        </div>
+        <div class="faq-panel" data-panel="q3" hidden>
+          <figure class="fig"><!--#svg s08-faq-q3--></figure>
+          <div class="strip">
+            <div class="c compact"><p class="c-k">Schema Rule</p><p class="big-p">Zero modified columns appear in any index definition</p></div>
+            <div class="c primary compact"><p class="c-k">Page Rule</p><p class="big-p"><strong>fillfactor 80-90 leaves room inside same 8 KiB block</strong></p></div>
+          </div>
+        </div>
+        <div class="faq-panel" data-panel="q4" hidden>
+          <figure class="fig"><!--#svg s08-faq-q4--></figure>
+          <div class="strip">
+            <div class="c compact"><p class="c-k">4 KiB Filesystems</p><p class="big-p">Keep FPW ON with LZ4/Zstd WAL compression</p></div>
+            <div class="c warn compact"><p class="c-k">Safe Exception</p><p class="big-p"><strong>Only CoW ZFS or verified 16 KiB NVMe atomic writes</strong></p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer class="s-foot"><span class="s-src">Source: PostgreSQL 17 Documentation Ch. 24, 30, 73 &amp; Storage Internals</span><span class="s-pg">{{PG}}</span></footer>
+  <aside class="notes">
+    <div class="script">
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="select:q1">Click: Q1 Append vs. Undo</button>
+        <button type="button" class="act-cue" data-act="select:q2">Click: Q2 XID Freezing</button>
+        <p>Let us wrap up with four practical production takeaways. First, appending tuple versions makes transaction rollback an <strong>instantaneous two-bit flip in pg_xact</strong> and removes the crash-recovery undo phase completely. Second, setting the all-frozen Visibility Map bit ensures cold historical partitions are never scanned again for XID wraparound.</p>
+      </div>
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="select:q3">Click: Q3 HOT Rules</button>
+        <button type="button" class="act-cue" data-act="select:q4">Click: Q4 Full-Page Writes</button>
+        <p>Third, audit your hot tables to keep frequently mutated status or counter columns out of secondary indexes and set fillfactor to 85 so HOT pruning reclaims space inline. Fourth, never disable <strong>full_page_writes on standard 4 KiB ext4 or XFS mounts</strong>; turn on LZ4 WAL compression instead. Questions are welcome.</p>
+      </div>
+    </div>
+    <div class="qa">
+      <p><strong>Defense Memo (FAQ)</strong> -- "Why didn't PostgreSQL simply switch XIDs from 32-bit to 64-bit in every tuple header?" -> Doubling xmin and xmax would add 8 bytes to every single HeapTupleHeaderData row (+35% header bloat); 64-bit FullTransactionId + page-epoch extensions solve this without enlarging tuples.</p>
+    </div>
+  </aside>
+</section>

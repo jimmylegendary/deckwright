@@ -1,0 +1,113 @@
+<!-- ============================== 07 - BENCHMARK & PARETO ============================== -->
+<section class="slide s" data-title="Lossy-Network Goodput Pareto">
+  <header class="s-head">
+    <div class="s-kicker"><span class="chip">Ch 3 - Evaluation</span><span>Declarative Results Engine - 3 Network Profiles</span><span class="sp"></span><span class="hstack" data-results="status"></span></div>
+    <h2 class="s-title">Multiplexed Web Goodput vs. Server CPU-Efficiency Pareto</h2>
+  </header>
+  <div class="s-body" data-results="pareto-main" data-initial="lossy2" style="gap:14px">
+    <div class="cols c4" data-results="summary-kpis"></div>
+    <div class="hstack" style="gap:16px">
+      <div class="tabs" role="group" aria-label="Network impairment view">
+        <button class="tab sm" type="button" data-pview="lossy2" aria-pressed="true">2% Loss Wi-Fi (60 ms)</button>
+        <button class="tab sm" type="button" data-pview="roam5" aria-pressed="false">5% Cellular Handoff</button>
+        <button class="tab sm" type="button" data-pview="fiber0" aria-pressed="false">0% Clean Fiber (2 ms)</button>
+      </div>
+      <span class="pv-ratio"></span>
+      <span class="sp"></span>
+      <span class="fn" data-results="pareto-workload"></span>
+    </div>
+    <div class="pv-wrap">
+      <div class="pv-left">
+        <div class="hstack" style="gap:6px 16px"><div class="vlegend"><span class="key"><span class="sw1"></span>Stack Point</span><span class="key"><span class="swb"></span>Peak Goodput/Core</span><span class="key"><span class="swl"></span>Stack Frontier</span><span class="key"><span class="swr"></span>Global Frontier</span><span class="key"><span class="swc"></span>Peer Stacks</span></div><span class="fn">Log-Log axes - Up and right dominates</span></div>
+        <div class="pv-plot" aria-label="Effective multiplexed goodput versus Gbps per CPU core scatter plots"></div>
+      </div>
+      <div class="pv-side">
+        <div class="pv-table"></div>
+        <div class="c warn compact"><p class="c-k">Measurement Scope &amp; Caveats</p><div class="pv-lim" data-results="pareto-limits"></div></div>
+      </div>
+    </div>
+  </div>
+  <footer class="s-foot"><span class="s-src">Source: data/experiment-results.js - 32-stream multiplexed transfer with BBR pacing</span><span class="s-pg">{{PG}}</span></footer>
+  <aside class="notes">
+    <div class="script">
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="pview:lossy2">Click: 2% Loss Wi-Fi</button>
+        <p>Every point on these three views comes straight from our declarative results file. Check the four KPIs first: 42% lower P99 TTFB on lossy Wi-Fi, zero dropped streams across NAT rebinds, and 2.1x CPU gain from UDP GSO batching. Under 2% Wi-Fi loss, <strong>QUIC v1 with GSO leads effective goodput</strong> because unharmed streams keep draining.</p>
+      </div>
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="pview:roam5">Click: 5% Cellular Handoff</button>
+        <button type="button" class="act-cue" data-act="pview:fiber0">Click: 0% Clean Fiber</button>
+        <p>Click 5% Cellular Handoff to watch Connection ID migration widen the gap to 2.9x, then switch to 0% Clean Fiber for an honest reality check: on lossless intra-datacenter fiber, <strong>kernel TCP TSO still edges out user-space QUIC on Gbps per core</strong>. Both regimes belong in an engineering review.</p>
+      </div>
+    </div>
+    <div class="qa">
+      <p><strong>Defense Memo (Pareto)</strong> -- "Why does QUIC without UDP GSO drop so far down on the Y-axis?" -> Issuing one sendmsg() system call per 1,200-byte UDP packet spends over half of CPU time inside kernel-user context switches; 64-packet UDP_SEGMENT restores parity.</p>
+    </div>
+  </aside>
+</section>
+
+<!-- ============================== 08 - VISUAL FAQ ============================== -->
+<section class="slide s" data-title="QUIC &amp; HTTP/3 RFC FAQ">
+  <header class="s-head">
+    <div class="s-kicker"><span class="chip">Ch 3 - Conclusion</span><span>Select Q1-Q4 for visual protocol breakdowns</span></div>
+    <h2 class="s-title">Four Deep-Dive Questions -- Packet Numbers, QPACK, UDP CPU &amp; 0-RTT</h2>
+  </header>
+  <div class="s-body">
+    <div class="faq-grid" data-widget="select" data-initial="q1">
+      <div class="faq-list" role="tablist" aria-label="QUIC Protocol FAQ">
+        <button type="button" class="faq-q" role="tab" data-key="q1"><span class="qn">Q1</span><span>Why separate monotonic packet numbers from stream byte offsets?</span></button>
+        <button type="button" class="faq-q" role="tab" data-key="q2"><span class="qn">Q2</span><span>Why did HTTP/3 replace HTTP/2 HPACK with QPACK header compression?</span></button>
+        <button type="button" class="faq-q" role="tab" data-key="q3"><span class="qn">Q3</span><span>How do production servers tame user-space UDP CPU overhead?</span></button>
+        <button type="button" class="faq-q" role="tab" data-key="q4"><span class="qn">Q4</span><span>How are 0-RTT replay attacks prevented on state-changing APIs?</span></button>
+      </div>
+      <div class="faq-stage">
+        <div class="faq-panel" data-panel="q1">
+          <figure class="fig"><!--#svg s08-faq-q1--></figure>
+          <div class="strip">
+            <div class="c compact"><p class="c-k">TCP Limitation</p><p class="big-p">Reused sequence numbers create retransmit RTT ambiguity</p></div>
+            <div class="c primary compact"><p class="c-k">QUIC Fix</p><p class="big-p"><strong>Fresh packet number per retry + 256 ACK ranges</strong></p></div>
+          </div>
+        </div>
+        <div class="faq-panel" data-panel="q2" hidden>
+          <figure class="fig"><!--#svg s08-faq-q2--></figure>
+          <div class="strip">
+            <div class="c compact"><p class="c-k">HPACK Trap</p><p class="big-p">Out-of-order QUIC streams corrupt implicit table state</p></div>
+            <div class="c primary compact"><p class="c-k">QPACK Design</p><p class="big-p"><strong>Explicit Required Insert Count + non-blocking literals</strong></p></div>
+          </div>
+        </div>
+        <div class="faq-panel" data-panel="q3" hidden>
+          <figure class="fig"><!--#svg s08-faq-q3--></figure>
+          <div class="strip">
+            <div class="c compact"><p class="c-k">Syscall Batching</p><p class="big-p">Linux <code>UDP_SEGMENT</code> / <code>UDP_GRO</code> batches 64 packets</p></div>
+            <div class="c primary compact"><p class="c-k">Cache Affinity</p><p class="big-p"><strong>eBPF CID steering pins roamed flows to warm L2 cores</strong></p></div>
+          </div>
+        </div>
+        <div class="faq-panel" data-panel="q4" hidden>
+          <figure class="fig"><!--#svg s08-faq-q4--></figure>
+          <div class="strip">
+            <div class="c compact"><p class="c-k">Safe Early Data</p><p class="big-p">Idempotent GETs + single-use ticket strike registers</p></div>
+            <div class="c warn compact"><p class="c-k">Mutation Guard</p><p class="big-p"><strong>Non-idempotent POST rejects with HTTP 425 Too Early</strong></p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer class="s-foot"><span class="s-src">Source: IETF RFC 8470 (Early Data), RFC 9000, RFC 9002, RFC 9204</span><span class="s-pg">{{PG}}</span></footer>
+  <aside class="notes">
+    <div class="script">
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="select:q1">Click: Q1 Packet Numbers</button>
+        <button type="button" class="act-cue" data-act="select:q2">Click: Q2 QPACK Headers</button>
+        <p>Let us close with four crisp RFC takeaways. First, monotonic packet numbers kill Karn's forty-year-old retransmission ambiguity so congestion controllers sample exact RTTs right through heavy loss. Second, QPACK prevents header compression from reintroducing <strong>head-of-line blocking across out-of-order HTTP/3 streams</strong>.</p>
+      </div>
+      <div class="script-step">
+        <button type="button" class="act-cue" data-act="select:q3">Click: Q3 UDP GSO &amp; eBPF</button>
+        <button type="button" class="act-cue" data-act="select:q4">Click: Q4 0-RTT Replay</button>
+        <p>Third, never deploy a production QUIC terminator without enabling Linux UDP_SEGMENT, UDP_GRO, and eBPF Connection ID socket steering. Fourth, restrict 0-RTT early data strictly to idempotent reads and return <strong>HTTP 425 Too Early</strong> whenever an uncertain mutation arrives on flight one. Happy to take questions.</p>
+      </div>
+    </div>
+    <div class="qa">
+      <p><strong>Defense Memo (FAQ)</strong> -- "Can NIC hardware offload QUIC encryption the same way TLS-offload NICs handle kTLS?" -> Yes; modern SmartNICs/DPUs implement QUIC crypto-offload queues keyed by Connection ID, bringing 100GbE host CPU usage down to TCP kTLS parity.</p>
+    </div>
+  </aside>
+</section>

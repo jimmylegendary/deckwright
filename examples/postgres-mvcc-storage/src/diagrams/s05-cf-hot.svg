@@ -1,0 +1,11 @@
+<svg class="dg" viewBox="0 0 1240 280" role="img" aria-labelledby="pg05h-t pg05h-d">
+<title id="pg05h-t">Heap-Only Tuples Disabled (fillfactor 100 Overflow)</title>
+<desc id="pg05h-d">Without HOT updates, every non-key UPDATE writes new entries into every secondary B-tree index.</desc>
+<line class="ln-hot" x1="276" y1="140" x2="332" y2="140" marker-end="url(#dg-ah-hot)"/>
+<line class="ln-dash" x1="588" y1="140" x2="644" y2="140" marker-end="url(#dg-ah-dash)"/>
+<line class="ln" x1="900" y1="140" x2="956" y2="140" marker-end="url(#dg-ah)"/>
+<g><rect class="bx-hot" x="16" y="56" width="256" height="168" rx="8"/><text class="t-k t-warn" x="36" y="92">01 HOT UPDATE - OFF</text><text class="t-h" x="36" y="130">Cross-Page Tuple</text><text class="t-s" x="36" y="164">Updates all 5 B-tree indexes</text><g><rect class="pill-bad" x="36" y="182" width="124" height="26" rx="13"/><text class="t-s" x="98" y="200" text-anchor="middle">4.2x Write Amp</text></g></g>
+<g><rect class="bx" x="336" y="56" width="248" height="168" rx="8"/><text class="t-k" x="356" y="92">02 VISIBILITY MAP</text><text class="t-h" x="356" y="130">Dirty Bit Churn</text><text class="t-s" x="356" y="164">Target pages cleared rapidly</text></g>
+<g><rect class="bx" x="648" y="56" width="248" height="168" rx="8"/><text class="t-k" x="668" y="92">03 FULL-PAGE WAL</text><text class="t-h" x="668" y="130">Index FPW Flood</text><text class="t-s" x="668" y="164">B-tree leaf splits balloon WAL</text></g>
+<g><rect class="bx-dash" x="960" y="56" width="264" height="168" rx="8"/><text class="t-k" x="980" y="92">04 OUTCOME</text><text class="t-h" x="980" y="130">Index Bloat</text><text class="t-s" x="980" y="164">Update TPS falls 2.7x</text></g>
+</svg>

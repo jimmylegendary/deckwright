@@ -1,0 +1,11 @@
+<svg class="dg" viewBox="0 0 1240 280" role="img" aria-labelledby="q05a-t q05a-d">
+<title id="q05a-t">Full QUIC v1 Stack Active</title>
+<desc id="q05a-d">Independent stream buffers, 0-RTT session resumption, and Connection ID migration operating together.</desc>
+<line class="ln-acc" x1="276" y1="140" x2="332" y2="140" marker-end="url(#dg-ah-acc)"/>
+<line class="ln-acc" x1="588" y1="140" x2="644" y2="140" marker-end="url(#dg-ah-acc)"/>
+<line class="ln-acc" x1="900" y1="140" x2="956" y2="140" marker-end="url(#dg-ah-acc)"/>
+<g><rect class="bx-acc" x="16" y="56" width="256" height="168" rx="8"/><text class="t-k" x="36" y="92">01 STREAM ISOLATION</text><text class="t-h" x="36" y="130">Per-Stream Buffer</text><text class="t-s" x="36" y="164">Loss stalls 1 stream only</text><g><rect class="pill-good" x="36" y="182" width="96" height="26" rx="13"/><text class="t-s" x="84" y="200" text-anchor="middle">Active ON</text></g></g>
+<g><rect class="bx-acc" x="336" y="56" width="248" height="168" rx="8"/><text class="t-k" x="356" y="92">02 FUSED TLS 1.3</text><text class="t-h" x="356" y="130">1-RTT / 0-RTT</text><text class="t-s" x="356" y="164">GET sent on first flight</text><g><rect class="pill-good" x="356" y="182" width="96" height="26" rx="13"/><text class="t-s" x="404" y="200" text-anchor="middle">Active ON</text></g></g>
+<g><rect class="bx-acc" x="648" y="56" width="248" height="168" rx="8"/><text class="t-k" x="668" y="92">03 CONNECTION ID</text><text class="t-h" x="668" y="130">PATH_CHALLENGE</text><text class="t-s" x="668" y="164">Zero-drop Wi-Fi-&gt;5G handoff</text><g><rect class="pill-good" x="668" y="182" width="96" height="26" rx="13"/><text class="t-s" x="716" y="200" text-anchor="middle">Active ON</text></g></g>
+<g><rect class="bx-acc" x="960" y="56" width="264" height="168" rx="8"/><text class="t-k" x="980" y="92">04 OUTCOME</text><text class="t-h" x="980" y="130">Loss-Resilient Web</text><text class="t-s" x="980" y="164">-42% P99 TTFB on 2% loss</text><g><rect class="pill-good" x="980" y="182" width="124" height="26" rx="13"/><text class="t-s" x="1042" y="200" text-anchor="middle">RFC Verified</text></g></g>
+</svg>

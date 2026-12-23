@@ -1,0 +1,11 @@
+<svg class="dg" viewBox="0 0 1240 280" role="img" aria-labelledby="q05c-t q05c-d">
+<title id="q05c-t">Connection ID Routing Disabled (4-Tuple Binding)</title>
+<desc id="q05c-d">Binding state to client IP:Port resets active downloads and video calls whenever a device switches from Wi-Fi to cellular.</desc>
+<line class="ln" x1="276" y1="140" x2="332" y2="140" marker-end="url(#dg-ah)"/>
+<line class="ln" x1="588" y1="140" x2="644" y2="140" marker-end="url(#dg-ah)"/>
+<line class="ln-hot" x1="900" y1="140" x2="956" y2="140" marker-end="url(#dg-ah-hot)"/>
+<g><rect class="bx" x="16" y="56" width="256" height="168" rx="8"/><text class="t-k" x="36" y="92">01 STREAM ISOLATION</text><text class="t-h" x="36" y="130">Per-Stream Buffer</text><text class="t-s" x="36" y="164">Static link works</text></g>
+<g><rect class="bx" x="336" y="56" width="248" height="168" rx="8"/><text class="t-k" x="356" y="92">02 FUSED TLS 1.3</text><text class="t-h" x="356" y="130">1-RTT / 0-RTT</text><text class="t-s" x="356" y="164">Initial connect fast</text></g>
+<g><rect class="bx-hot" x="648" y="56" width="248" height="168" rx="8"/><text class="t-k t-warn" x="668" y="92">03 CID MIGRATION - OFF</text><text class="t-h" x="668" y="130">4-Tuple IP Lock</text><text class="t-s" x="668" y="164">NAT rebind drops session</text><g><rect class="pill-bad" x="668" y="182" width="124" height="26" rx="13"/><text class="t-s" x="730" y="200" text-anchor="middle">Stream Reset</text></g></g>
+<g><rect class="bx-dash" x="960" y="56" width="264" height="168" rx="8"/><text class="t-k" x="980" y="92">04 OUTCOME</text><text class="t-h" x="980" y="130">Handoff Stall</text><text class="t-s" x="980" y="164">Full reconnect + cwnd collapse</text></g>
+</svg>

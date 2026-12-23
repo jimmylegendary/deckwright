@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="deckwright logo">
+  <defs>
+    <linearGradient id="dwBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+    <linearGradient id="dwHeader" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#6366F1"/>
+    </linearGradient>
+    <linearGradient id="dwBar" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#0EA5E9"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#dwBg)" stroke="#334155" stroke-width="2.5"/>
+  <!-- 16:9 Slide Frame -->
+  <rect x="18" y="22" width="84" height="56" rx="9" fill="#0B1120" stroke="#64748B" stroke-width="2"/>
+  <rect x="19" y="23" width="82" height="11" rx="7" fill="url(#dwHeader)"/>
+  <!-- Left Mini Node Graph inside slide -->
+  <rect x="26" y="41" width="18" height="11" rx="2.5" fill="#172554" stroke="#38BDF8" stroke-width="1.4"/>
+  <rect x="26" y="58" width="18" height="11" rx="2.5" fill="#1E293B" stroke="#94A3B8" stroke-width="1.2"/>
+  <line x1="44" y1="46.5" x2="53" y2="46.5" stroke="#38BDF8" stroke-width="1.5"/>
+  <line x1="35" y1="52" x2="35" y2="58" stroke="#64748B" stroke-width="1.3"/>
+  <!-- Right Rising Pareto Bars inside slide -->
+  <rect x="58" y="57" width="8" height="13" rx="2" fill="#334155"/>
+  <rect x="70" y="49" width="8" height="21" rx="2" fill="#38BDF8"/>
+  <rect x="82" y="40" width="8" height="30" rx="2" fill="url(#dwBar)"/>
+  <!-- 2-Way Presenter Cue Pill -->
+  <rect x="20" y="87" width="54" height="14" rx="7" fill="#0D2824" stroke="#10B981" stroke-width="1.4"/>
+  <circle cx="29" cy="94" r="3" fill="#34D399"/>
+  <line x1="36" y1="94" x2="64" y2="94" stroke="#A7F3D0" stroke-width="2" stroke-linecap="round"/>
+  <!-- 3-Gate Verification Checkmark Badge -->
+  <circle cx="94" cy="92" r="17" fill="#10B981" stroke="#0F172A" stroke-width="3"/>
+  <polyline points="86,92 92,98 103,86" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

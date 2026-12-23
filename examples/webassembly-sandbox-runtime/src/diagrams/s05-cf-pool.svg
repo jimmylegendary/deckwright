@@ -1,0 +1,11 @@
+<svg class="dg" viewBox="0 0 1240 280" role="img" aria-labelledby="w05p-t w05p-d">
+<title id="w05p-t">Pooling Instance Allocator Disabled (On-Demand OS mmap)</title>
+<desc id="w05p-d">Calling kernel mmap and munmap on every HTTP request triggers global mm_struct TLB shootdowns across cores.</desc>
+<line class="ln" x1="276" y1="140" x2="332" y2="140" marker-end="url(#dg-ah)"/>
+<line class="ln-hot" x1="588" y1="140" x2="644" y2="140" marker-end="url(#dg-ah-hot)"/>
+<line class="ln" x1="900" y1="140" x2="956" y2="140" marker-end="url(#dg-ah)"/>
+<g><rect class="bx" x="16" y="56" width="256" height="168" rx="8"/><text class="t-k" x="36" y="92">01 GUARD PAGES</text><text class="t-h" x="36" y="130">4 GiB VM Span</text><text class="t-s" x="36" y="164">Allocated fresh per call</text></g>
+<g><rect class="bx-hot" x="336" y="56" width="248" height="168" rx="8"/><text class="t-k t-warn" x="356" y="92">02 POOLING - OFF</text><text class="t-h" x="356" y="130">Per-Req mmap()</text><text class="t-s" x="356" y="164">Kernel VMA lock + TLB flush</text><g><rect class="pill-bad" x="356" y="182" width="128" height="26" rx="13"/><text class="t-s" x="420" y="200" text-anchor="middle">38x Slower Init</text></g></g>
+<g><rect class="bx" x="648" y="56" width="248" height="168" rx="8"/><text class="t-k" x="668" y="92">03 CAPABILITY TABLE</text><text class="t-h" x="668" y="130">Scoped Handles</text><text class="t-s" x="668" y="164">Safety intact</text></g>
+<g><rect class="bx-dash" x="960" y="56" width="264" height="168" rx="8"/><text class="t-k" x="980" y="92">04 OUTCOME</text><text class="t-h" x="980" y="130">VMA Contention</text><text class="t-s" x="980" y="164">Spawn rate drops 52K -&gt; 1.4K/s</text></g>
+</svg>
