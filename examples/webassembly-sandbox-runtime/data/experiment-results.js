@@ -25,7 +25,7 @@
         kind: 'pareto',
         cols: 2,
         x_unit: 'K req/s',
-        y_unit: 'Sandboxes / GiB',
+        y_unit: 'Slots / GiB',
         views: ['coldburst', 'edgejson', 'cpuimg'],
         view_labels: { coldburst: 'Cold-Start Burst', edgejson: 'Edge JSON UDF', cpuimg: 'CPU Image SIMD' },
         workload_slot: 'pareto-workload',

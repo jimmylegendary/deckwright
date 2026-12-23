@@ -25,7 +25,7 @@
         kind: 'pareto',
         cols: 2,
         x_unit: 'K TPS',
-        y_unit: 'TPS / MB-written',
+        y_unit: 'TPS / MB',
         views: ['tpcb', 'hotupd', 'idxread'],
         view_labels: { tpcb: 'TPC-B Mixed', hotupd: 'Non-Key Update', idxread: 'Index-Only Read' },
         workload_slot: 'pareto-workload',
