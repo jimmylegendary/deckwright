@@ -12,7 +12,7 @@ permissions:
 jobs:
   verify:
     name: Public Hygiene, Starter Scaffold & 3-Example Headless Chromium QA
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -29,13 +29,15 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Install playwright-core & Chromium outside repository tree
+      - name: Install playwright & ensure Chrome/Chromium is available
         run: |
           mkdir -p /tmp/dw-pw
           cd /tmp/dw-pw
           npm init -y >/dev/null
-          npm install --no-save playwright@1.50.0
-          npx playwright install --with-deps chromium
+          npm install --no-save playwright@latest
+          if ! command -v google-chrome >/dev/null 2>&1 && ! command -v chromium >/dev/null 2>&1; then
+            npx playwright install --with-deps chromium
+          fi
 
       - name: Run Public Hygiene & Full 3-Gate E2E Test Suite
         env:

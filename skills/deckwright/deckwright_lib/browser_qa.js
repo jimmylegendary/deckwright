@@ -228,7 +228,10 @@ async function main() {
   let actualTotal = EXPECTED || 0;
   try {
     if (!(await waitHttp(base + '/index.html', 8000))) throw new Error('http.server did not start on ' + port);
-    const launchOpts = { headless: true, args: ['--no-first-run', '--no-default-browser-check', '--disable-extensions'] };
+    const launchOpts = {
+      headless: true,
+      args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage', '--no-first-run', '--no-default-browser-check', '--disable-extensions']
+    };
     if (chromeBin) launchOpts.executablePath = chromeBin;
     browser = await chromium.launch(launchOpts);
 

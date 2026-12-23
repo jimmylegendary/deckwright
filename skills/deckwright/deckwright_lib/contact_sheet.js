@@ -82,7 +82,7 @@ function freePort() {
       try { if ((await fetch(base + '/index.html')).ok) break; } catch (_) {}
       await sleep(120);
     }
-    const opts = { headless: true };
+    const opts = { headless: true, args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'] };
     if (chromeBin) opts.executablePath = chromeBin;
     browser = await chromium.launch(opts);
     const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
